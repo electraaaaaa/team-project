@@ -22,7 +22,14 @@ import java.util.Map;
 public class PullHistoryView extends JPanel
         implements ActionListener, PullHistoryViewModelListener {
 
+    private static final Color BACKGROUND = new Color(243, 245, 249);
+    private static final Color CARD_BACKGROUND = Color.WHITE;
+    private static final Color TEXT_COLOR = new Color(30, 41, 59);
+    private static final Color SECONDARY_TEXT = new Color(100, 116, 139);
+
     private final PullHistoryViewModel pullHistoryViewModel;
+
+    private final CardLayout cardLayout = new CardLayout();
 
     private PullHistoryController pullHistoryController = null;
 

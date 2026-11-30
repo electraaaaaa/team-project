@@ -115,25 +115,25 @@ As a user, I want to be able to see the standardized probabilities of getting a 
 ### Use Case 3: Calculate Pull Cost in Chosen Currency
 **Primary actor:** Player
 
-**Precondition:** System has at least one game with configured pull types, in-game currency per pull for the pull types, and real money pricing for in-game currency.
+**Precondition:** System has at least one game with configured in-game currency per pull and real money pricing for in-game currency.
 
 **Trigger:** The player chooses to calculate the cost of pulls.
 
 **Main success scenario:** 
-1. Player selects game, pull type, number of pulls, and currency.
+1. Player selects game, enters number of pulls, and selects a currency.
 2. System retrieves in-game currency cost per pull.
 3. System calculates total in-game currency required.
-4. System retrieves pricing information in original currency and calculates real money cost.
+4. System retrieves pricing information in original currency and calculates real money cost using the best value price.
 5. System retrieves exchange rates and converts cost into chosen currency.
-6. System displays calculated cost.
+6. System displays the estimated cost.
 
 **Extensions:**
- - Invalid input: system explains error, asks for another input.
+ - Invalid input: system explains error, asks for another input
  - Chosen currency is the same as original currency: system skips exchange rate retrieval and conversion
  - Failed exchange rate retrieval: system informs user, system skips conversion, system displays result in original currency
  - User cancels: use case ends
 
-**Success outcome:** Player sees calculated cost of selected game, pull type, and number of pulls in chosen currency.
+**Success outcome:** Player sees estimated cost of the selected game and number of pulls in the chosen currency.
 
 
 ### Use Case 4 : Compare Across Games 
@@ -227,6 +227,12 @@ Get data from games other than Hoyoverse games, such as Reverse 1999, Pokemon TC
 ---
 
 ## API Usage
+
+**API Name:** Frankfurter
+
+**Documentation:** https://frankfurter.dev/
+
+**How it is used in the program:** Retrieves supported currencies for the currency dropdown menu and retrieves exchange rates to convert the estimated CAD cost into the player's chosen currency.
 
 **API Name:**
 

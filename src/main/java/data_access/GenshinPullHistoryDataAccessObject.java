@@ -55,7 +55,7 @@ public class GenshinPullHistoryDataAccessObject extends HoyoverseGamePullHistori
     ));
 
     histories.addHistory(getPullHistory(
-      authkey, authkeyVer, signType, CHRONICLED, "Character"
+      authkey, authkeyVer, signType, CHRONICLED, "Chronicled"
     ));
 
     return histories;

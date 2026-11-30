@@ -25,10 +25,6 @@ public class PullHistory {
         this.pullList.add(pull);
     }
 
-//    public int getCurrentPity(Banner bannerType){
-//        //TODO implement get current Pity
-//    }
-
     public int countByRarity(int rarity){
         int count = 0;
         for (int i=0; i< pullList.size();i++){
@@ -48,4 +44,6 @@ public class PullHistory {
     public String getType() {
         return type;
     }
+
+    public List<Collectable> getPullList() { return pullList;}
 }

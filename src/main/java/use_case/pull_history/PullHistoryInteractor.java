@@ -1,20 +1,24 @@
 package use_case.pull_history;
 
+import entity.Game;
 import entity.GamePullHistories;
+import entity.PullHistory;
+
+import java.util.Map;
 
 /**
  * The Pull History Interactor.
  */
 public class PullHistoryInteractor implements PullHistoryInputBoundary {
 
-    private final PullHistoryDataAccessInterface pullHistoryDataAccessObject;
+    private final Map<String, PullHistoryDataAccessInterface> pullHistoryDataAccessObjects;
     private final PullHistoryOutputBoundary pullHistoryPresenter;
 
     public PullHistoryInteractor(
-            PullHistoryDataAccessInterface pullHistoryDataAccessObject,
+            Map<String, PullHistoryDataAccessInterface> pullHistoryDataAccessObject,
             PullHistoryOutputBoundary pullHistoryPresenter) {
 
-        this.pullHistoryDataAccessObject = pullHistoryDataAccessObject;
+        this.pullHistoryDataAccessObjects = pullHistoryDataAccessObject;
         this.pullHistoryPresenter = pullHistoryPresenter;
     }
 
@@ -22,9 +26,12 @@ public class PullHistoryInteractor implements PullHistoryInputBoundary {
     public void execute(PullHistoryInputData inputData) {
 
         try {
+            Game game = inputData.getGame();
+            // get each pull history from each game with the pull history DAOs
+            PullHistoryDataAccessInterface pullHistoryDAO = pullHistoryDataAccessObjects.get(game.getName());
             GamePullHistories histories =
-                    pullHistoryDataAccessObject.getGamePullHistory(
-                            inputData.getGame(),
+                    pullHistoryDAO.getGamePullHistory(
+                            game,
                             inputData.getWarpHistoryUrl()
                     );
 

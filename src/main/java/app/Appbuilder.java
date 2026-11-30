@@ -1,10 +1,7 @@
 package app;
 
 import data_access.*;
-import entity.CollectableFactory;
-import entity.Game;
-import entity.GameFactory;
-import entity.GamePullHistoriesFactory;
+import entity.*;
 import interface_adapter.calculate_probability.ProbabilityController;
 import interface_adapter.calculate_probability.ProbabilityPresenter;
 import interface_adapter.calculate_probability.ProbabilityViewModel;
@@ -23,6 +20,7 @@ import use_case.calculate_probability.ProbabilityOutputBoundary;
 import use_case.cost_conversion.ConversionInputBoundary;
 import use_case.cost_conversion.ConversionInteractor;
 import use_case.cost_conversion.ConversionOutputBoundary;
+import use_case.pull_history.PullHistoryDataAccessInterface;
 import use_case.pull_history.PullHistoryInputBoundary;
 import use_case.pull_history.PullHistoryInteractor;
 import use_case.pull_history.PullHistoryOutputBoundary;
@@ -40,6 +38,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 // add each use case's view and use case here
 public class Appbuilder {
@@ -48,11 +47,19 @@ public class Appbuilder {
 
     CollectableFactory collectableFactory = new CollectableFactory();
     GamePullHistoriesFactory gamePullHistoriesFactory = new GamePullHistoriesFactory();
+    PullHistoryFactory pullHistoryFactory = new PullHistoryFactory();
     GameFactory gameFactory = new GameFactory();
 
     private final InMemoryGameDataAccessObject gameDataAccessObject = new InMemoryGameDataAccessObject();
     private final StarRailPullHistoryDataAccessObject starRailPullHistoryDataAccessObject =
-            new StarRailPullHistoryDataAccessObject(collectableFactory, gamePullHistoriesFactory);
+            new StarRailPullHistoryDataAccessObject(collectableFactory, gamePullHistoriesFactory, pullHistoryFactory);
+    private final GenshinPullHistoryDataAccessObject genshinPullHistoryDataAccessObject =
+            new GenshinPullHistoryDataAccessObject(collectableFactory, gamePullHistoriesFactory, pullHistoryFactory);
+    Map<String, PullHistoryDataAccessInterface> daoMap =
+      Map.of(
+         "Genshin Impact", genshinPullHistoryDataAccessObject,
+        "Honkai: Star Rail", starRailPullHistoryDataAccessObject
+      );
     private final GenshinGameDataAccessObject genshinGameDataAccessObject =
             new GenshinGameDataAccessObject(gameFactory);
     private final StarRailGameDataAccessObject starRailGameDataAccessObject =
@@ -136,7 +143,7 @@ public class Appbuilder {
                 new PullHistoryPresenter(pullHistoryViewModel);
         PullHistoryInputBoundary pullHistoryInteractor =
                 new PullHistoryInteractor(
-                        starRailPullHistoryDataAccessObject,
+                        daoMap,
                         pullHistoryPresenter
                 );
         PullHistoryController pullHistoryController =

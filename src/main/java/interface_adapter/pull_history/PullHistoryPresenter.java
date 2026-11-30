@@ -42,7 +42,10 @@ public class PullHistoryPresenter implements PullHistoryOutputBoundary {
                     String.valueOf(history.getTotalPulls()));
             pullHistoryState.setCurrentPity(
                     String.valueOf(history.getCurrentPity()));
-
+            pullHistoryState.setPulls(
+                    history.getPullList()
+            );
+            pullHistoryState.setPities(history.getPityPerPull());
             pullHistoryStates.add(pullHistoryState);
         }
 

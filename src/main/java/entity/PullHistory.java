@@ -1,5 +1,7 @@
 package entity;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class PullHistory {
@@ -33,6 +35,21 @@ public class PullHistory {
             }
         }
         return count;
+    }
+
+    public List<Integer> getPityPerPull() {
+        Integer[] result = new Integer[pullList.size()];
+        int pity = 0;
+
+        // walk from the oldest pull (last index) to the newest (index 0)
+        for (int i = pullList.size() - 1; i >= 0; i--) {
+            pity++;
+            result[i] = pity;
+            if (pullList.get(i).getRarity() == 5) {
+                pity = 0;   // a 5-star resets the counter
+            }
+        }
+        return new ArrayList<>(Arrays.asList(result));
     }
 
     public int getTotalPulls() {

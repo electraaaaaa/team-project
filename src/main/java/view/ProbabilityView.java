@@ -22,6 +22,8 @@ public class ProbabilityView extends JPanel implements ProbabilityViewModelListe
     private final JTextField pityInputField = new JTextField("0", 10);
     private final JTextField pullsInputField = new JTextField("10", 10);
     private final JButton calculateButton = new JButton("Calculate");
+    private final JButton convertToCostButton = new JButton("Convert to Cost");
+    private Runnable convertToCostAction;
 
     private final JLabel probabilityLabel = new JLabel(" ");
     private final JLabel guaranteeLabel = new JLabel(" ");
@@ -51,11 +53,14 @@ public class ProbabilityView extends JPanel implements ProbabilityViewModelListe
 
         calculateButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         calculateButton.addActionListener(evt -> probabilityController.execute(
-                (String) gameInputField.getSelectedItem(),
+                getSelectedGame(),
                 (String) bannerTypeInputField.getSelectedItem(),
                 pityInputField.getText(),
-                pullsInputField.getText()));
+                getPlannedPulls()));
 
+        convertToCostButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        convertToCostButton.setVisible(false);
+        convertToCostButton.addActionListener(evt -> convertToCostAction.run());
         probabilityLabel.setFont(probabilityLabel.getFont().deriveFont(Font.BOLD, 28f));
         probabilityLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         guaranteeLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -73,6 +78,7 @@ public class ProbabilityView extends JPanel implements ProbabilityViewModelListe
         this.add(probabilityLabel);
         this.add(guaranteeLabel);
         this.add(errorLabel);
+        this.add(convertToCostButton);
     }
 
     @Override
@@ -81,6 +87,7 @@ public class ProbabilityView extends JPanel implements ProbabilityViewModelListe
         probabilityLabel.setText(orBlank(state.getProbabilityText()));
         guaranteeLabel.setText(orBlank(state.getGuaranteeMessage()));
         errorLabel.setText(orBlank(state.getErrorMessage()));
+        convertToCostButton.setVisible(convertToCostAction != null && !state.getProbabilityText().isEmpty());
     }
 
     public String getViewName() {
@@ -89,6 +96,18 @@ public class ProbabilityView extends JPanel implements ProbabilityViewModelListe
 
     public void setProbabilityController(ProbabilityController probabilityController) {
         this.probabilityController = probabilityController;
+    }
+
+    public void setConvertToCostAction(Runnable action) {
+        this.convertToCostAction = action;
+    }
+
+    public String getSelectedGame() {
+        return (String) gameInputField.getSelectedItem();
+    }
+
+    public String getPlannedPulls() {
+        return pullsInputField.getText();
     }
 
     // empty label collapses, so use a space instead

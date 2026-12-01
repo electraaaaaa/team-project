@@ -5,24 +5,8 @@ import interface_adapter.cost_conversion.ConversionState;
 import interface_adapter.cost_conversion.ConversionViewModel;
 import interface_adapter.cost_conversion.ConversionViewModelListener;
 
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JComponent;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
-import javax.swing.SwingWorker;
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
+import javax.swing.*;
+import java.awt.*;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
@@ -107,6 +91,21 @@ public class ConversionView extends JPanel
         exitButton.addActionListener(event -> exitAction.run());
     }
 
+    public void setInputs(String gameName, String numberOfPulls) {
+        gameDropdown.setSelectedItem(gameName);
+        pullAmountField.setText(numberOfPulls);
+
+        ConversionState state = viewModel.getState();
+        state.setGameName(gameName);
+        state.setNumberOfPulls(numberOfPulls);
+        state.setTargetCurrency((String) currencyDropdown.getSelectedItem());
+        state.setShowingResult(false);
+        state.setConversionError("");
+        state.setWarningMessage("");
+        state.setCostText("");
+        viewModel.notifyStateChanged();
+    }
+
     private JPanel createInputPanel() {
         JPanel card = createCard();
 
@@ -155,7 +154,7 @@ public class ConversionView extends JPanel
         title.setForeground(TEXT_COLOR);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        costLabel.setFont(costLabel.getFont().deriveFont(Font.BOLD, 38f));
+        costLabel.setFont(costLabel.getFont().deriveFont(Font.BOLD, 48f));
         costLabel.setForeground(ACCENT);
         costLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -180,9 +179,16 @@ public class ConversionView extends JPanel
 
         card.add(title);
         card.add(Box.createVerticalStrut(24));
-        card.add(costLabel);
-        card.add(Box.createVerticalStrut(8));
-        card.add(summaryLabel);
+        JPanel estimate = new JPanel();
+        estimate.setLayout(new BoxLayout(estimate, BoxLayout.Y_AXIS));
+        estimate.setBackground(new Color(239, 246, 255));
+        estimate.setAlignmentX(Component.LEFT_ALIGNMENT);
+        estimate.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+
+        estimate.add(costLabel);
+        estimate.add(Box.createVerticalStrut(4));
+        estimate.add(summaryLabel);
+        card.add(estimate);
         card.add(Box.createVerticalStrut(20));
         card.add(warningLabel);
         card.add(Box.createVerticalStrut(16));
@@ -201,27 +207,55 @@ public class ConversionView extends JPanel
     }
 
     private JPanel createCard() {
-        JPanel card = new JPanel();
+        JPanel card = new JPanel() {
+            @Override
+            public Dimension getMaximumSize() {
+                Dimension preferred = getPreferredSize();
+                int width = Math.max(586, getMinimumSize().width);
+                return new Dimension(width, preferred.height);
+            }
+        };
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setAlignmentX(Component.CENTER_ALIGNMENT);
         card.setBackground(CARD_BACKGROUND);
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(220, 225, 233)),
-                BorderFactory.createEmptyBorder(28, 28, 28, 28)));
-
+                BorderFactory.createEmptyBorder(24, 24, 24, 24)));
         return card;
     }
 
     private JPanel createScreen(JPanel card) {
+        JPanel content = createContent(card);
+        content.add(Box.createVerticalGlue());
+        content.add(card);
+        content.add(Box.createVerticalGlue());
+
+        JScrollPane scrollPane = new JScrollPane(content);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getViewport().setBackground(BACKGROUND);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        scrollPane.getHorizontalScrollBar().setUnitIncrement(16);
+
         JPanel screen = new JPanel(new BorderLayout());
-        screen.setBackground(BACKGROUND);
-        screen.setBorder(BorderFactory.createEmptyBorder(30, 20, 30, 20));
-
-        JPanel container = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
-        container.setOpaque(false);
-        container.add(card);
-
-        screen.add(container, BorderLayout.NORTH);
+        screen.add(scrollPane, BorderLayout.CENTER);
         return screen;
+    }
+
+    private JPanel createContent(JPanel card) {
+        JPanel content = new JPanel() {
+            @Override
+            public Dimension getPreferredSize() {
+                Dimension preferred = super.getPreferredSize();
+                Insets padding = getInsets();
+                int width = card.getMinimumSize().width + padding.left + padding.right;
+                return new Dimension(width, preferred.height);
+            }
+        };
+
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.setBackground(BACKGROUND);
+        content.setBorder(BorderFactory.createEmptyBorder(20, 16, 20, 16));
+        return content;
     }
 
     private JPanel createRow(String labelText, JComponent component) {
@@ -237,8 +271,9 @@ public class ConversionView extends JPanel
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         component.setFont(component.getFont().deriveFont(14f));
-        component.setPreferredSize(new Dimension(380, 36));
-        component.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        component.setMinimumSize(new Dimension(0, 42));
+        component.setPreferredSize(new Dimension(360, 42));
+        component.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         component.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         row.add(label);

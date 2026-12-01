@@ -28,6 +28,7 @@ public class ProbabilityView extends JPanel implements ProbabilityViewModelListe
     private final JLabel probabilityLabel = new JLabel(" ");
     private final JLabel guaranteeLabel = new JLabel(" ");
     private final JLabel errorLabel = new JLabel(" ");
+    private final JLabel bannerDescriptionLabel = new JLabel(" ");
 
     public ProbabilityView(ProbabilityViewModel probabilityViewModel,
                            List<String> gameNames, List<String> bannerTypes) {
@@ -41,15 +42,23 @@ public class ProbabilityView extends JPanel implements ProbabilityViewModelListe
         title.setFont(title.getFont().deriveFont(Font.BOLD, 18f));
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        final JPanel form = new JPanel(new GridLayout(4, 2, 8, 8));
+        final JPanel form = new JPanel(new GridLayout(5, 2, 8, 8));
         form.add(new JLabel("Game"));
         form.add(gameInputField);
         form.add(new JLabel("Banner type"));
         form.add(bannerTypeInputField);
+        form.add(new JLabel(""));
+        form.add(bannerDescriptionLabel);
         form.add(new JLabel("Current pity (pulls since last 5-star)"));
         form.add(pityInputField);
         form.add(new JLabel("Number of planned pulls"));
         form.add(pullsInputField);
+
+        bannerDescriptionLabel.setForeground(Color.GRAY);
+        bannerDescriptionLabel.setVerticalAlignment(SwingConstants.TOP);
+        gameInputField.addActionListener(evt -> updateBannerDescription());
+        bannerTypeInputField.addActionListener(evt -> updateBannerDescription());
+        updateBannerDescription();
 
         calculateButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         calculateButton.addActionListener(evt -> probabilityController.execute(
@@ -113,5 +122,29 @@ public class ProbabilityView extends JPanel implements ProbabilityViewModelListe
     // empty label collapses, so use a space instead
     private static String orBlank(String text) {
         return text.isEmpty() ? " " : text;
+    }
+
+    // short note on what the selected banner is, for players who don't know the banner types
+    private void updateBannerDescription() {
+        final String game = (String) gameInputField.getSelectedItem();
+        final String bannerType = (String) bannerTypeInputField.getSelectedItem();
+        // star rail calls its weapons light cones
+        final String weapons = "Honkai: Star Rail".equals(game) ? "Light Cones" : "weapons";
+
+        final String description;
+        if ("Character".equals(bannerType)) {
+            description = "Limited-time banner for a featured 5-star character.";
+        }
+        else if ("Weapon".equals(bannerType)) {
+            description = "Limited-time banner for featured 5-star " + weapons + ".";
+        }
+        else if ("Standard".equals(bannerType)) {
+            description = "Permanent banner with the standard 5-star characters and " + weapons + ".";
+        }
+        else {
+            description = " ";
+        }
+        // html so long descriptions wrap inside the cell
+        bannerDescriptionLabel.setText("<html>" + description + "</html>");
     }
 }

@@ -7,12 +7,11 @@ public class PitySystem {
   private final int hardPity;
 
   /**
-   * Creates a new user with the given non-empty name and non-empty password.
+   * Creates the pity rules for one banner.
    * @param baseRate the base rate of the banner for a 5 star.
    * @param softPityStart the exact number when soft pity starts
    * @param softPityIncrease the rate at which soft pity increases
    * @param hardPity the hard pity for this banner.
-   * @throws IllegalArgumentException if the name is empty
    */
   public PitySystem(float baseRate, int softPityStart, float softPityIncrease, int hardPity) {
     this.baseRate = baseRate;

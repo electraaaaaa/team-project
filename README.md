@@ -37,14 +37,13 @@ Our system is designed to help players analyze and better understand their gacha
 ## User Stories
 
 ### User Story 1: Calculate Pull Probability
-As a player, I want to enter my current pull history, so that I can see my probability of pulling a 5-star within N pulls.
-- As a user, I want to figure out how many pulls give me the best chance of getting a 5-star without spending too much money (minimum problem).
+As a user, I want to enter my current pity and the number of pulls I plan to make, so that I can see my chance of getting a 5-star.
 
 ### User Story 2 Pull Simulation
-As a player, I want to simulate thousands of pull sessions from my current state (default = 0 pulls) , so that I can see the distribution of outcomes.
+As a user, I want to simulate thousands of pull sessions from my current state (default = 0 pulls) , so that I can see the distribution of outcomes.
 
 ### User Story 3
-As a player, I want to see the estimated cost of a given number of pulls in my chosen currency, so that I understand the real spending involved.
+As a user, I want to see the estimated cost of a given number of pulls in my chosen currency, so that I understand the real spending involved.
 
 ### User Story 4 
 As a user, I want to compare the pity systems of Hoyoverse games side by side, so that I can see which is more favourable. 
@@ -60,14 +59,14 @@ As a user, I want to be able to enter my pull history easily from a link so that
 **Primary actor:** Player
 
 **Preconditions:**
-- The pity rules (base rate, soft pity, hard pity) for each supported game are available to the system.
+- The pity rules (base rate, soft pity, hard pity) for each supported game and banner type are available to the system.
 
 **Trigger:** The player asks the system to calculate their probability of pulling a 5-star.
 
 **Success outcome:** The player is shown their probability of getting at least one 5-star within the chosen number of pulls.
 
 **Main success scenario:**
-1. The player selects a game.
+1. The player selects a game and a banner type (character, weapon, or standard).
 2. The player enters their current pity (the number of pulls since their last 5-star) and the number of pulls they plan to make.
 3. The system checks that the input is valid.
 4. The system calculates the probability of getting at least one 5-star within that number of pulls, based on the game's pity rules.
@@ -192,7 +191,12 @@ User is able to see their current pulls (up to 6 months ago)
 
 ## Entities
 
-### Entity 1
+### Entity 1: PitySystem
+Stores the pity rules for one banner: the base 5-star rate, the pull where soft pity starts, how much the rate goes up each pull during soft pity, and the hard pity.
+- `getRateAt(pullNumber)`: the 5-star rate for a given pull.
+- `probabilityWithin(currentPity, pulls)`: the chance of getting at least one 5-star within the planned pulls.
+
+Used by Use Case 1 (Calculate Pull Probability) and Use Case 4 (Compare Across Games).
 
 ### Entity 2
 

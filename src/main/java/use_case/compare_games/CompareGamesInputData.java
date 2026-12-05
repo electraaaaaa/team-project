@@ -10,18 +10,19 @@ public class CompareGamesInputData {
     private final int numberOfPulls;
     private final int pity1;
     private final int pity2;
-    private final int bannerId1;
-    private final int bannerId2;
+    private final String banner1;
+    private final String banner2;
 
-    public CompareGamesInputData(String game1, String game2, int numberOfPulls,
-                                 int pity1, int pity2, int bannerId1, int bannerId2) {
+    public CompareGamesInputData(String game1, String game2,
+                                 String banner1, String banner2,
+                                 int numberOfPulls, int pity1, int pity2) {
         this.game1 = game1;
         this.game2 = game2;
         this.numberOfPulls = numberOfPulls;
         this.pity1 = pity1;
         this.pity2 = pity2;
-        this.bannerId1 = bannerId1;
-        this.bannerId2 = bannerId2;
+        this.banner1 = banner1;
+        this.banner2 = banner2;
     }
 
     public String getGame1() {
@@ -44,8 +45,8 @@ public class CompareGamesInputData {
         return pity2;
     }
 
-    public int getBannerId1() {return bannerId1; }
+    public String getBanner1() {return banner1; }
 
-    public int getBannerId2() {return bannerId2; }
+    public String getBanner2() {return banner2; }
 
 }

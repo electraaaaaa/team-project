@@ -19,11 +19,13 @@ public class CompareGamesController {
      * Passes the player's selections to the use case.
      */
     public void execute(String game1, String game2,
-                        int numberOfPulls, int pity1, int pity2,  int bannerId1, int bannerId2) {
+                        String banner1, String banner2,
+                        int numberOfPulls, int pity1, int pity2) {
 
         CompareGamesInputData inputData =
                 new CompareGamesInputData(
-                        game1, game2, numberOfPulls, pity1, pity2, bannerId1, bannerId2);
+                        game1, game2, banner1, banner2,
+                        numberOfPulls, pity1, pity2);
 
         interactor.execute(inputData);
     }

@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * State for the pull histories of one game.
+ * State for the game pull histories of one game.
  */
 public class GPHState {
 

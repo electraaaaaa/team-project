@@ -30,6 +30,26 @@ public class PullHistoryInteractor implements PullHistoryInputBoundary {
 
         try {
             String game = inputData.getGame();
+
+            if (inputData.getGame() == null
+                    || inputData.getGame().isBlank()) {
+
+                pullHistoryPresenter.prepareFailView(
+                        inputData.getGame(),
+                        "Game cannot be empty."
+                );
+                return;
+            }
+
+            if (inputData.getWarpHistoryUrl() == null
+                    || inputData.getWarpHistoryUrl().isBlank()) {
+
+                pullHistoryPresenter.prepareFailView(
+                        inputData.getGame(),
+                        "Auth key cannot be empty."
+                );
+                return;
+            }
             // get each pull history from each game with the pull history DAOs
             PullHistoryDataAccessInterface pullHistoryDAO = pullHistoryDataAccessObjects.get(game); // pick the right game
             GamePullHistories histories =

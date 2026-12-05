@@ -128,7 +128,7 @@ public class Appbuilder {
     public Appbuilder addPullHistoryView() {
         pullHistoryViewModel = new PullHistoryViewModel();
         pullHistoryView = new PullHistoryView(
-                games,
+                gameDataDataAccessObject.getGameNames(),
                 pullHistoryViewModel
         );
         cardPanel.add(

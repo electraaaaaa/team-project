@@ -1,6 +1,5 @@
 package interface_adapter.pull_history;
 
-import entity.Game;
 import use_case.pull_history.PullHistoryInputBoundary;
 import use_case.pull_history.PullHistoryInputData;
 
@@ -21,7 +20,7 @@ public class PullHistoryController {
      * @param game the game whose pull history is being imported
      * @param warpHistoryUrl the user's Warp History URL
      */
-    public void execute(Game game, String warpHistoryUrl) {
+    public void execute(String game, String warpHistoryUrl) {
 
         PullHistoryInputData inputData =
                 new PullHistoryInputData(game, warpHistoryUrl);

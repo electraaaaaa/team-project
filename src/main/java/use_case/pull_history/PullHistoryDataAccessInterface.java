@@ -1,6 +1,5 @@
 package use_case.pull_history;
 
-import entity.Game;
 import entity.GamePullHistories;
 
 /**
@@ -15,5 +14,5 @@ public interface PullHistoryDataAccessInterface {
      * @param pullHistoryUrl the user's pull History URL
      * @return the retrieved pull histories
      */
-    GamePullHistories getGamePullHistory(Game game, String pullHistoryUrl);
+    GamePullHistories getGamePullHistory(String game, String pullHistoryUrl);
 }

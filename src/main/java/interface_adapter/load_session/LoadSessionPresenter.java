@@ -41,9 +41,6 @@ public class LoadSessionPresenter implements LoadSessionOutputBoundary {
     private final InputSnapshotProvider pullHistoryInputs;
     private final InputSnapshotProvider simulateInputs;
 
-    /** Rebuilds a Collectable from its saved name. */
-    private final CollectableFactory collectableCreator;
-
     public LoadSessionPresenter(ProbabilityViewModel probabilityViewModel,
                                 ConversionViewModel conversionViewModel,
                                 PullHistoryViewModel pullHistoryViewModel,
@@ -51,8 +48,7 @@ public class LoadSessionPresenter implements LoadSessionOutputBoundary {
                                 InputSnapshotProvider probabilityInputs,
                                 InputSnapshotProvider conversionInputs,
                                 InputSnapshotProvider pullHistoryInputs,
-                                InputSnapshotProvider simulateInputs,
-                                CollectableFactory collectableCreator) { //TODO: figure out how to not use collectable factory
+                                InputSnapshotProvider simulateInputs) {
         this.probabilityViewModel = probabilityViewModel;
         this.conversionViewModel = conversionViewModel;
         this.pullHistoryViewModel = pullHistoryViewModel;
@@ -61,7 +57,6 @@ public class LoadSessionPresenter implements LoadSessionOutputBoundary {
         this.conversionInputs = conversionInputs;
         this.pullHistoryInputs = pullHistoryInputs;
         this.simulateInputs = simulateInputs;
-        this.collectableCreator = collectableCreator;
     }
 
     @Override

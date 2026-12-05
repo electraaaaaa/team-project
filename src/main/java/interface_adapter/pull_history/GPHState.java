@@ -7,10 +7,10 @@ import java.util.List;
 /**
  * State for the pull histories of one game.
  */
-public class GamePullHistoryState {
+public class GPHState {
 
     private String gameName = "";
-    private List<PullHistoryState> pullHistories = new ArrayList<>();
+    private List<PHState> pullHistories = new ArrayList<>();
     private String errorMessage = "";
 
     public String getGameName() {
@@ -21,11 +21,11 @@ public class GamePullHistoryState {
         this.gameName = gameName;
     }
 
-    public List<PullHistoryState> getPullHistories() {
+    public List<PHState> getPullHistories() {
         return pullHistories;
     }
 
-    public void setPullHistories(List<PullHistoryState> pullHistories) {
+    public void setPullHistories(List<PHState> pullHistories) {
         this.pullHistories = new ArrayList<>(pullHistories);
     }
 

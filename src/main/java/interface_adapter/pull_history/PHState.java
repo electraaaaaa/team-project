@@ -7,7 +7,7 @@ import java.util.Map;
 /**
  * State for the pull history of one banner type.
  */
-public class PullHistoryState {
+public class PHState {
 
     private String type = "";
     private String totalPulls = "";

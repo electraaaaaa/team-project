@@ -25,15 +25,15 @@ public class PullHistoryPresenter implements PullHistoryOutputBoundary {
         List<Map<String, Object>> gameHistories =
                 outputData.getGamePullHistories();
 
-        GamePullHistoryState gameState = new GamePullHistoryState();
+        GPHState gameState = new GPHState();
 
         gameState.setGameName(outputData.getGame());
 
-        List<PullHistoryState> pullHistoryStates = new ArrayList<>();
+        List<PHState> pullHistoryStates = new ArrayList<>();
 
         for (Map<String, Object> history : gameHistories) {
 
-            PullHistoryState pullHistoryState = new PullHistoryState();
+            PHState pullHistoryState = new PHState();
 
             pullHistoryState.setType(history.get("type").toString());
             pullHistoryState.setTotalPulls(history.get("totalPulls").toString());
@@ -56,10 +56,10 @@ public class PullHistoryPresenter implements PullHistoryOutputBoundary {
     @Override
     public void prepareFailView(String game, String errorMessage) {
 
-        GamePullHistoryState gameState = findGameState(game);
+        GPHState gameState = findGameState(game);
 
         if (gameState == null) {
-            gameState = new GamePullHistoryState();
+            gameState = new GPHState();
             gameState.setGameName(game);
         }
 
@@ -76,9 +76,9 @@ public class PullHistoryPresenter implements PullHistoryOutputBoundary {
      * @param game the game to find
      * @return the existing state, or null if none exists
      */
-    private GamePullHistoryState findGameState(String game) {
+    private GPHState findGameState(String game) {
 
-        for (GamePullHistoryState state : viewModel.getStates()) {
+        for (GPHState state : viewModel.getStates()) {
             if (state.getGameName().equals(game)) {
                 return state;
             }

@@ -45,6 +45,8 @@ import view.SimulateView;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -210,7 +212,7 @@ public class Appbuilder {
                 probabilityViewModel, conversionViewModel, pullHistoryViewModel, simulateViewModel,
                 probabilityView, conversionView, pullHistoryView, simulateView, collectableFactory);
         loadSessionController = new LoadSessionController(
-                new LoadSessionInteractor(sessionDataAccessObject, loadPresenter));
+                new LoadSessionInteractor(sessionDataAccessObject, loadPresenter, collectableFactory));
         return this;
     }
 
@@ -267,6 +269,31 @@ public class Appbuilder {
         application.setSize(900, 600);
         application.setLocationRelativeTo(null);
 
+        startSessionPersistence(application);
+
         return application;
+    }
+    // Loads the saved session, then starts saving automatically.
+    private void startSessionPersistence(JFrame application) {
+        if (loadSessionController == null || autoSaver == null) {
+            return;
+        }
+
+        // Load after setConvertToCostAction so the "Convert to Cost" button shows correctly.
+        loadSessionController.execute();
+
+        // Register after loading so the load itself does not trigger a save.
+        probabilityViewModel.addListener(() -> autoSaver.requestSave());
+        conversionViewModel.addListener(() -> autoSaver.requestSave());
+        pullHistoryViewModel.addListener(() -> autoSaver.requestSave());
+        simulateViewModel.addListener(() -> autoSaver.requestSave());
+
+        application.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        application.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent event) {
+                autoSaver.saveNow();
+            }
+        });
     }
 }

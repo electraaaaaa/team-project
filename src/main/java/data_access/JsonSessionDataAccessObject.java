@@ -8,10 +8,8 @@ import use_case.save_session.SaveSessionDataAccessInterface;
 import use_case.session.SessionSnapshot;
 import use_case.session.SessionStorageException;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 /**
@@ -20,48 +18,58 @@ import java.util.Optional;
 public class JsonSessionDataAccessObject
         implements SaveSessionDataAccessInterface, LoadSessionDataAccessInterface {
 
-    private final Path file;
+    private final File file;
     private final Gson gson = new GsonBuilder()
             .setPrettyPrinting()
             // an empty simulation can produce NaN statistics, which plain JSON cannot hold
             .serializeSpecialFloatingPointValues()
             .create();
 
-    public JsonSessionDataAccessObject(Path file) {
+    public JsonSessionDataAccessObject(File file) {
         this.file = file;
     }
 
     /**
-     * @return the default save location, inside the user's home folder
+     * @return the default save location, saved_data/session.json
      */
-    public static Path defaultLocation() {
-        return Path.of(System.getProperty("user.home"), ".gacha-pull-analysis", "session.json");
+    public static File defaultLocation() {
+        return new File("src/main/resources", "session.json");
     }
 
     @Override
     public void save(SessionSnapshot snapshot) {
         try {
-            Files.createDirectories(file.getParent());
+            final File folder = file.getAbsoluteFile().getParentFile();
+            if (!folder.exists() && !folder.mkdirs()) {
+                throw new IOException("Could not create folder " + folder);
+            }
             // Write to a temporary file first so a crash cannot leave a half-written save.
-            final Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-            Files.writeString(temporary, gson.toJson(snapshot));
-            Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
-        }
-        catch (IOException | RuntimeException exception) {
+            final File temporary = new File(folder, file.getName() + ".tmp");
+            try (Writer writer = new OutputStreamWriter(
+                    new FileOutputStream(temporary), StandardCharsets.UTF_8)) {
+                gson.toJson(snapshot, writer);
+            }
+            if (file.exists() && !file.delete()) {
+                throw new IOException("Could not replace " + file);
+            }
+            if (!temporary.renameTo(file)) {
+                throw new IOException("Could not write " + file);
+            }
+        } catch (IOException | RuntimeException exception) {
             throw new SessionStorageException(exception.getMessage(), exception);
         }
     }
 
+
     @Override
     public Optional<SessionSnapshot> load() {
-        if (!Files.exists(file)) {
+        if (!file.exists()) {
             return Optional.empty();
         }
-        try {
-            final SessionSnapshot snapshot = gson.fromJson(Files.readString(file), SessionSnapshot.class);
-            // fromJson returns null for an empty file
-            return Optional.ofNullable(snapshot);
+        try (Reader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)){
+            return Optional.ofNullable(gson.fromJson(reader, SessionSnapshot.class));
         }
+        //throws exceptions if json can't be parsed.
         catch (JsonParseException exception) {
             keepCorruptFile();
             throw new SessionStorageException(exception.getMessage(), exception);
@@ -71,14 +79,14 @@ public class JsonSessionDataAccessObject
         }
     }
 
-    // Move an unreadable file aside so the next autosave does not silently overwrite it.
+    //backup system (
+        // Move an unreadable file aside so the next autosave does not silently overwrite it.
     private void keepCorruptFile() {
-        try {
-            Files.move(file, file.resolveSibling(file.getFileName() + ".bak"),
-                    StandardCopyOption.REPLACE_EXISTING);
+        final File backup = new File(file.getAbsoluteFile().getParentFile(), file.getName() + ".bak");
+        if (backup.exists()) {
+            backup.delete();
         }
-        catch (IOException ignored) {
-            // nothing more we can do
-        }
+        file.renameTo(backup);
     }
+
 }

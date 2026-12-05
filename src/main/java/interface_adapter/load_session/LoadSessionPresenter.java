@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 /**
  * Presenter for the Load Session use case. Writes the saved values into the existing
@@ -53,7 +52,7 @@ public class LoadSessionPresenter implements LoadSessionOutputBoundary {
                                 InputSnapshotProvider conversionInputs,
                                 InputSnapshotProvider pullHistoryInputs,
                                 InputSnapshotProvider simulateInputs,
-                                CollectableFactory collectableCreator) { //TODO: complete collectible creator
+                                CollectableFactory collectableCreator) { //TODO: figure out how to not use collectable factory
         this.probabilityViewModel = probabilityViewModel;
         this.conversionViewModel = conversionViewModel;
         this.pullHistoryViewModel = pullHistoryViewModel;
@@ -71,7 +70,7 @@ public class LoadSessionPresenter implements LoadSessionOutputBoundary {
         // Each section is loaded on its own so one bad section cannot block the others.
         loadSafely("probability", () -> loadProbability(snapshot.getProbability()));
         loadSafely("conversion", () -> loadConversion(snapshot.getConversion()));
-        loadSafely("pull history", () -> loadPullHistory(snapshot.getPullHistory()));
+        loadSafely("pull history", () -> loadPullHistory(snapshot.getPullHistory(), outputData));
         loadSafely("simulate", () -> loadSimulate(snapshot.getSimulate()));
     }
 
@@ -131,7 +130,7 @@ public class LoadSessionPresenter implements LoadSessionOutputBoundary {
         conversionViewModel.notifyStateChanged();
     }
 
-    private void loadPullHistory(PullHistorySnapshot saved) {
+    private void loadPullHistory(PullHistorySnapshot saved, LoadSessionOutputData outputData) {
         if (saved == null) {
             return;
         }
@@ -147,7 +146,7 @@ public class LoadSessionPresenter implements LoadSessionOutputBoundary {
                 final List<PullHistoryState> banners = new ArrayList<>();
                 if (game.getBanners() != null) {
                     for (PullHistorySnapshot.BannerSnapshot banner : game.getBanners()) {
-                        banners.add(toBannerState(banner));
+                        banners.add(toBannerState(banner,outputData.getPulls(game.getGameName(),banner.getType())));
                     }
                 }
                 gameState.setPullHistories(banners);
@@ -156,28 +155,19 @@ public class LoadSessionPresenter implements LoadSessionOutputBoundary {
         pullHistoryViewModel.fireStateChanged();
     }
 
-    private PullHistoryState toBannerState(PullHistorySnapshot.BannerSnapshot saved) {
-        final List<PullHistorySnapshot.PullSnapshot> savedPulls = saved.getPulls() == null
-                ? new ArrayList<>() : saved.getPulls();
+    private PullHistoryState toBannerState(PullHistorySnapshot.BannerSnapshot saved, List<Collectable> builtPulls) {
         final List<Integer> savedPities = saved.getPities() == null
                 ? new ArrayList<>() : saved.getPities();
 
         // The table reads pulls and pities side by side, so they must be the same length.
-        final int rows = Math.min(savedPulls.size(), savedPities.size());
-        final List<Collectable> pulls = new ArrayList<>();
-        final List<Integer> pities = new ArrayList<>();
-        for (int i = 0; i < rows; i++) {
-            pulls.add(collectableCreator.create(savedPulls.get(i).getName(),savedPulls.get(i).getType(),savedPulls.get(i).getRarity()));
-            pities.add(savedPities.get(i));
-        }
-
+        final int rows = Math.min(builtPulls.size(), savedPities.size());
         final PullHistoryState state = new PullHistoryState();
         state.setType(orEmpty(saved.getType()));
-        // The view parses this as an integer, so never leave it blank.
+        // sets the pulls and pities to a new arraylist with the maximum size as the mins.
         state.setTotalPulls(isBlank(saved.getTotalPulls()) ? "0" : saved.getTotalPulls());
         state.setCurrentPity(isBlank(saved.getCurrentPity()) ? "0" : saved.getCurrentPity());
-        state.setPulls(pulls);
-        state.setPities(pities);
+        state.setPulls(new ArrayList<>(builtPulls.subList(0,rows)));
+        state.setPities(new ArrayList<>(savedPities.subList(0,rows)));
         return state;
     }
 

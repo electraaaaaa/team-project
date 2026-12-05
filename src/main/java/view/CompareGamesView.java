@@ -1,4 +1,3 @@
-
 package view;
 
 import interface_adapter.compare_games.CompareGamesController;
@@ -26,11 +25,24 @@ public class CompareGamesView extends JPanel
             "Honkai: Star Rail"
     };
 
+    private final String[] bannerTypes = {
+            "Character",
+            "Weapon",
+            "Standard"
+    };
+
     private final JComboBox<String> game1Box =
             new JComboBox<>(games);
 
     private final JComboBox<String> game2Box =
             new JComboBox<>(games);
+
+    // Banner type selections for each game.
+    private final JComboBox<String> banner1Box =
+            new JComboBox<>(bannerTypes);
+
+    private final JComboBox<String> banner2Box =
+            new JComboBox<>(bannerTypes);
 
     private final JTextField pullsField = new JTextField("50");
     private final JTextField pity1Field = new JTextField("0");
@@ -42,6 +54,7 @@ public class CompareGamesView extends JPanel
 
     public CompareGamesView(CompareGamesController controller,
                             CompareGamesViewModel viewModel) {
+
         this.controller = controller;
         this.viewModel = viewModel;
 
@@ -54,13 +67,19 @@ public class CompareGamesView extends JPanel
 
         // Input fields.
         JPanel inputPanel = new JPanel(
-                new GridLayout(5, 2, 10, 10));
+                new GridLayout(7, 2, 10, 10));
 
         inputPanel.add(new JLabel("Game 1:"));
         inputPanel.add(game1Box);
 
+        inputPanel.add(new JLabel("Game 1 banner:"));
+        inputPanel.add(banner1Box);
+
         inputPanel.add(new JLabel("Game 2:"));
         inputPanel.add(game2Box);
+
+        inputPanel.add(new JLabel("Game 2 banner:"));
+        inputPanel.add(banner2Box);
 
         inputPanel.add(new JLabel("Number of future pulls:"));
         inputPanel.add(pullsField);
@@ -71,11 +90,11 @@ public class CompareGamesView extends JPanel
         inputPanel.add(new JLabel("Game 2 current pity:"));
         inputPanel.add(pity2Field);
 
-        //Compare button
+        // Compare button.
         JButton compareButton = new JButton("Compare");
         compareButton.addActionListener(event -> compareGames());
 
-        //Results panel
+        // Results panel.
         JPanel resultsPanel = new JPanel(
                 new GridLayout(2, 1, 10, 10));
 
@@ -101,6 +120,10 @@ public class CompareGamesView extends JPanel
             String game1 = (String) game1Box.getSelectedItem();
             String game2 = (String) game2Box.getSelectedItem();
 
+            // Get selected banner types.
+            String banner1 = (String) banner1Box.getSelectedItem();
+            String banner2 = (String) banner2Box.getSelectedItem();
+
             int pulls = Integer.parseInt(
                     pullsField.getText().trim());
 
@@ -110,12 +133,24 @@ public class CompareGamesView extends JPanel
             int pity2 = Integer.parseInt(
                     pity2Field.getText().trim());
 
-            controller.execute(game1, game2, pulls, pity1, pity2);
+            // Check that banners have been selected.
+            if (banner1 == null || banner2 == null) {
+                throw new IllegalArgumentException(
+                        "Please select a banner type for each game.");
+            }
+
+            // Pass banner types to the controller.
+            controller.execute(
+                    game1, game2,
+                    banner1, banner2,
+                    pulls, pity1, pity2
+            );
 
             errorLabel.setText(" ");
 
         } catch (NumberFormatException exception) {
-            errorLabel.setText("Please enter valid whole numbers.");
+            errorLabel.setText(
+                    "Please enter valid whole numbers.");
 
         } catch (IllegalArgumentException exception) {
             errorLabel.setText(exception.getMessage());

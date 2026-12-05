@@ -10,14 +10,19 @@ public class CompareGamesInputData {
     private final int numberOfPulls;
     private final int pity1;
     private final int pity2;
+    private final String banner1;
+    private final String banner2;
 
-    public CompareGamesInputData(String game1, String game2, int numberOfPulls,
-                                 int pity1, int pity2) {
+    public CompareGamesInputData(String game1, String game2,
+                                 String banner1, String banner2,
+                                 int numberOfPulls, int pity1, int pity2) {
         this.game1 = game1;
         this.game2 = game2;
         this.numberOfPulls = numberOfPulls;
         this.pity1 = pity1;
         this.pity2 = pity2;
+        this.banner1 = banner1;
+        this.banner2 = banner2;
     }
 
     public String getGame1() {
@@ -39,4 +44,9 @@ public class CompareGamesInputData {
     public int getPity2() {
         return pity2;
     }
+
+    public String getBanner1() {return banner1; }
+
+    public String getBanner2() {return banner2; }
+
 }

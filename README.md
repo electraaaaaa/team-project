@@ -157,9 +157,9 @@ As a user, I want to be able to enter my pull history easily from a link so that
 ### Use Case 5 : Get Pull History and General Game Data
 **Primary actor:** Player
 
-**Precondition:** Requires the player to have an authenticated link from one of the games we support, with an optional log in user account to save the data.
+**Precondition:** Requires the player to have an authenticated link from one of the games we support.
 
-**Trigger:** The player enters the link in a text box and clicks a button.
+**Trigger:** The player enters the link in a text box and clicks the import button.
 
 **Main success scenario:**
 1. Accept and validate Link.
@@ -236,6 +236,8 @@ Used by Use Case 1 (Calculate Pull Probability) and Use Case 4 (Compare Across G
 
 ### UML Class Diagram
 
+Pull History DAO UML diagram:
+![PullHistoryDAO UML Diagram](src/main/resources/images/pull-history-dao.png)
 
 ### Sequence Diagrams
 
@@ -243,7 +245,7 @@ Used by Use Case 1 (Calculate Pull Probability) and Use Case 4 (Compare Across G
 
 ## How to Run
 
-[Instructions for running the program.]
+1. Run Main.java
 
 ---
 

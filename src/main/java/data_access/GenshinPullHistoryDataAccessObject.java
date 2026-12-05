@@ -18,7 +18,7 @@ public class GenshinPullHistoryDataAccessObject extends HoyoverseGamePullHistori
   }
 
   @Override
-  public GamePullHistories getGamePullHistory(Game game, String wishHistoryURL) {
+  public GamePullHistories getGamePullHistory(String game, String wishHistoryURL) {
     HttpUrl originalURL = HttpUrl.parse(wishHistoryURL);
 
     if (originalURL == null || !originalURL.isHttps()) {

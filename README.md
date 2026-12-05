@@ -37,20 +37,19 @@ Our system is designed to help players analyze and better understand their gacha
 ## User Stories
 
 ### User Story 1: Calculate Pull Probability
-As a player, I want to enter my current pull history, so that I can see my probability of pulling a 5-star within N pulls.
-- As a user, I want to figure out how many pulls give me the best chance of getting a 5-star without spending too much money (minimum problem).
+As a user, I want to enter my current pity and the number of pulls I plan to make, so that I can see my chance of getting a 5-star.
 
 ### User Story 2 Pull Simulation
-As a player, I want to simulate thousands of pull sessions from my current state (default = 0 pulls) , so that I can see the distribution of outcomes.
+As a user, I want to simulate thousands of pull sessions from my current state (default = 0 pulls) , so that I can see the distribution of outcomes.
 
 ### User Story 3
-As a player, I want to see the estimated cost of a given number of pulls in my chosen currency, so that I understand the real spending involved.
+As a user, I want to see the estimated cost of a given number of pulls in my chosen currency, so that I understand the real spending involved.
 
 ### User Story 4 
 As a user, I want to compare the pity systems of Hoyoverse games side by side, so that I can see which is more favourable. 
 
 ### User Story 5
-As a user, I want to be able to enter my pull history easily from a link so that I don’t have to type everything in manually, and be able to see the collectables I've gotten.
+As a user, I want to be able to enter my pull history easily from a link so that I don’t have to type everything in manually, and see what characters I've gotten.
 
 ---
 
@@ -60,14 +59,14 @@ As a user, I want to be able to enter my pull history easily from a link so that
 **Primary actor:** Player
 
 **Preconditions:**
-- The pity rules (base rate, soft pity, hard pity) for each supported game are available to the system.
+- The pity rules (base rate, soft pity, hard pity) for each supported game and banner type are available to the system.
 
 **Trigger:** The player asks the system to calculate their probability of pulling a 5-star.
 
 **Success outcome:** The player is shown their probability of getting at least one 5-star within the chosen number of pulls.
 
 **Main success scenario:**
-1. The player selects a game.
+1. The player selects a game and a banner type (character, weapon, or standard).
 2. The player enters their current pity (the number of pulls since their last 5-star) and the number of pulls they plan to make.
 3. The system checks that the input is valid.
 4. The system calculates the probability of getting at least one 5-star within that number of pulls, based on the game's pity rules.
@@ -155,7 +154,7 @@ As a user, I want to be able to enter my pull history easily from a link so that
 3a. Invalid pity count (only accept positive integers 0-90) : Player entered an invalid pull count triggers error message
 
 
-### Use Case 5 : Get Pull Data and Compare
+### Use Case 5 : Get Pull History and General Game Data
 **Primary actor:** Player
 
 **Precondition:** Requires the player to have an authenticated link from one of the games we support.
@@ -165,16 +164,16 @@ As a user, I want to be able to enter my pull history easily from a link so that
 **Main success scenario:**
 1. Accept and validate Link.
 2. Use the API to get the player’s pull data in JSON format.
-3. Use the pull data to generate entries into a JTable of each of the pulls and display them neatly in a Java panel.
+3. Use the pull data to generate entries into a JTable of each of the pulls and display them neatly in a Java panel
 4. Show some basic statistics (Pull count, currency spent) based on the pull data.
-5. Save the data into a file for data persistence.
-
+5. Save the data into a file for data persistence. 
 
 **Extensions:**
-- In case of a invalid link, notify the user.
-- Instruction button to show instructions to the user to help find the authkey link
-**Success outcome:** User is able to see their current pulls (up to 6 months ago)
+ - In case of a invalid link, notify the user. 
+ - Instruction button to show instructions to the user to help find the authkey link
 
+**Success outcome:** 
+User is able to see their current pulls (up to 6 months ago)
 ---
 
 ## Minimal Viable Product (MVP)
@@ -185,14 +184,19 @@ As a user, I want to be able to enter my pull history easily from a link so that
 | Justin | Use Case 2: Pull Simulation |
 | Donggyu | Use Case 3: Calculate Pull Cost in Chosen Currency |
 | Rebecca | Use Case 4: Compare Across Games |
-| Electra |  Use Case 5: Getting pull data, probabilities, and information on characters. |
+| Electra | Use Case 5: Getting pull data, probabilities, and information on characters. |
  
 
 ---
 
 ## Entities
 
-### Entity 1
+### Entity 1: PitySystem
+Stores the pity rules for one banner: the base 5-star rate, the pull where soft pity starts, how much the rate goes up each pull during soft pity, and the hard pity.
+- `getRateAt(pullNumber)`: the 5-star rate for a given pull.
+- `probabilityWithin(currentPity, pulls)`: the chance of getting at least one 5-star within the planned pulls.
+
+Used by Use Case 1 (Calculate Pull Probability) and Use Case 4 (Compare Across Games).
 
 ### Entity 2
 
@@ -212,13 +216,13 @@ As a user, I want to be able to enter my pull history easily from a link so that
 
 **Documentation:** https://deepwiki.com/juliuskreutz/stardb-api/5.1-import-system
 
-**How it is used in the program:** Retrieves Pull History Records from Hoyoverse games.
+**How it is used in the program:** Retrieves Pull History Records from Hoyoverse games. 
 
 **API Name:** StarDB
 
 **Documentation:** https://stardb.gg/api/swagger-ui/#/
 
-**How it is used in the program:** Retrieves Honkai: Star rail Game Data, including information on Weapons, Characters, Banners and more.
+**How it is used in the program:** Retrieves Honkai: Star rail Game Data, including information on Weapons, Characters, Banners and more. 
 
 **API Name:**
 

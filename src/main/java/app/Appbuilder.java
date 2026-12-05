@@ -128,7 +128,7 @@ public class Appbuilder {
     public Appbuilder addPullHistoryView() {
         pullHistoryViewModel = new PullHistoryViewModel();
         pullHistoryView = new PullHistoryView(
-                games,
+                gameDataDataAccessObject.getGameNames(),
                 pullHistoryViewModel
         );
         cardPanel.add(
@@ -173,6 +173,13 @@ public class Appbuilder {
         return this;
     }
 
+    private void showCostConversionFromProbability() {
+        conversionView.setInputs(
+                probabilityView.getSelectedGame(),
+                probabilityView.getPlannedPulls());
+        cardLayout.show(cardPanel, ConversionViewModel.VIEW_NAME);
+    }
+
     public JFrame build() {
         final JFrame application = new JFrame("Gacha Game Pull Analysis");
         JPanel mainPanel = new JPanel(new BorderLayout());
@@ -203,6 +210,8 @@ public class Appbuilder {
 
         simulateButton.addActionListener(event ->
                 cardLayout.show(cardPanel, SimulateViewModel.VIEW_NAME));
+
+        probabilityView.setConvertToCostAction(this::showCostConversionFromProbability);
 
         // Assemble the navigation and the cards
         mainPanel.add(navigationPanel, BorderLayout.WEST);

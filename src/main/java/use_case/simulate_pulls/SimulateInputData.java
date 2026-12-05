@@ -14,7 +14,6 @@ public class SimulateInputData {
     private final String baseRate;
     private final String softpityincreaserate;
     private final boolean guaranteedLimited;
-    private final String pitySystem;
 
     public SimulateInputData(String numSims,
                              String pullCountPerSim,
@@ -22,8 +21,7 @@ public class SimulateInputData {
                              String softpity,
                              String baserate,
                              String softpityincreaserate,
-                             boolean guaranteedLimited,
-                             String pitySystem){
+                             boolean guaranteedLimited){
         this.numOfSims = numSims;
         this.pullCountPerSim = pullCountPerSim;
         //pity system data
@@ -32,7 +30,6 @@ public class SimulateInputData {
         this.baseRate = baserate;
         this.softpityincreaserate = softpityincreaserate;
         this.guaranteedLimited = guaranteedLimited;
-        this.pitySystem = pitySystem.toLowerCase(); //may need to check the api for any games matching the name,
     }
 
     public String getNumOfSims(){
@@ -52,6 +49,4 @@ public class SimulateInputData {
         return this.softpityincreaserate;
     }
     public boolean getGuaranteedLimited(){return this.guaranteedLimited; }
-    public String getPitySystem(){return this.pitySystem;}
-
 }

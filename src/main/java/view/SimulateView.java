@@ -35,7 +35,6 @@ public class SimulateView extends JPanel implements SimulateViewModelListener{
     private final JTextField softPityIncreaseField;
 
     private final JComboBox<String> guaranteedLimitedBox;
-    private final JComboBox<String> gameBox;
 
     // Button
     private final JButton runSimulationButton;
@@ -72,10 +71,6 @@ public class SimulateView extends JPanel implements SimulateViewModelListener{
                 new String[]{"True", "False"}
         );
 
-        // Supported Games
-        gameBox = new JComboBox<>(
-                new String[]{"Genshin Impact", "Honkai: Star Rail"}
-        );
 
         runSimulationButton = new JButton("Run Simulation");
 
@@ -130,8 +125,7 @@ public class SimulateView extends JPanel implements SimulateViewModelListener{
                                     getSoftPity(),
                                     getBaseRate(),
                                     getSoftPityIncrease(),
-                                    getGuaranteedLimited(),
-                                    getSelectedGame()
+                                    getGuaranteedLimited()
                             );
                         }
                     }
@@ -156,8 +150,7 @@ public class SimulateView extends JPanel implements SimulateViewModelListener{
                 "Soft Pity",
                 "Base Rate",
                 "Soft Pity Increase",
-                "Guaranteed Limited",
-                "Game"
+                "Guaranteed Limited"
         };
 
         JComponent[] fields = {
@@ -167,8 +160,7 @@ public class SimulateView extends JPanel implements SimulateViewModelListener{
                 softPityField,
                 baseRateField,
                 softPityIncreaseField,
-                guaranteedLimitedBox,
-                gameBox
+                guaranteedLimitedBox
         };
 
         for (int i = 0; i < labels.length; i++) {
@@ -361,10 +353,6 @@ public class SimulateView extends JPanel implements SimulateViewModelListener{
     public boolean getGuaranteedLimited() {
         return guaranteedLimitedBox.getSelectedItem()
                 .equals("True");
-    }
-
-    public String getSelectedGame() {
-        return (String) gameBox.getSelectedItem();
     }
 
     // ==========================================

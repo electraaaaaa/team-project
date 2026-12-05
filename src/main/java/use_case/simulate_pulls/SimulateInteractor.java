@@ -23,14 +23,8 @@ public class SimulateInteractor implements SimulateInputBoundary{
         this.statisticsHandler = statisticsHandler;
     }
 
-//    //overloaded constructor in case Game and Pity System exist
-//    public simulateInteractor(){
-//    }
 
     public void execute(SimulateInputData simulateInputData){
-        //TODO: if the pity system exists data.pitySystem, update all pity system data with the given pity system objects.
-
-
         // perform all number format checks and PreparefailView if any don't pass
 
         int numOfSims = -1;
@@ -60,21 +54,21 @@ public class SimulateInteractor implements SimulateInputBoundary{
         }catch(NumberFormatException e){}
 
         if(numOfSims<0){simulatePresenter.prepareFailView("The number of simulations is invalid");}
-        if(pullCountPerSim<0){simulatePresenter.prepareFailView("The Pull Count Per Simulation is invalid");}
-        if(hardPity<=0){simulatePresenter.prepareFailView("The Hard Pity is invalid");}
-        if(softPity<0 || softPity >= hardPity) {simulatePresenter.prepareFailView("The Soft Pity is invalid must be 0 < soft pity =< hard pity");}
-        if(softPityIncreaseRate<0){simulatePresenter.prepareFailView("The Soft Pity Increase Rate is invalid, must be Greater than 0");}
-        if(baseRate<=0.0 || baseRate>1.0){simulatePresenter.prepareFailView("The base rate is invalid, must be from 0-1");}
+        else if(pullCountPerSim<0){simulatePresenter.prepareFailView("The Pull Count Per Simulation is invalid");}
+        else if(hardPity<=0){simulatePresenter.prepareFailView("The Hard Pity is invalid");}
+        else if(softPity<0 || softPity >= hardPity) {simulatePresenter.prepareFailView("The Soft Pity is invalid must be 0 < soft pity =< hard pity");}
+        else if(softPityIncreaseRate<0){simulatePresenter.prepareFailView("The Soft Pity Increase Rate is invalid, must be Greater than 0");}
+        else if(baseRate<=0.0 || baseRate>1.0){simulatePresenter.prepareFailView("The base rate is invalid, must be from 0-1");}
         else {
             //otherwise run simulation and prepare success view
             double[] results = runSimulation(numOfSims,pullCountPerSim,hardPity,softPity,baseRate,softPityIncreaseRate, guaranteeLimited);
             JFreeChart chart = createChart(results);
             double[] quartiles = statisticsHandler.findQuartiles(results);
             double mean = statisticsHandler.mean(results);
-            double Q1 = quartiles[0];
-            double Q2 = quartiles[1];
-            double Q3 = quartiles[2];
-            SimulateOutputData simulateOutputData = new SimulateOutputData(chart, mean, Q1, Q2, Q3);
+            double q1 = quartiles[0];
+            double q2 = quartiles[1];
+            double q3 = quartiles[2];
+            SimulateOutputData simulateOutputData = new SimulateOutputData(chart, mean, q1, q2, q3);
             this.simulatePresenter.prepareSuccessView(simulateOutputData);
         }
     }

@@ -1,22 +1,19 @@
 package view;
 
-import entity.Collectable;
-import entity.Game;
-import entity.PullHistory;
-import interface_adapter.pull_history.GamePullHistoryState;
+import interface_adapter.pull_history.GPHState;
 import interface_adapter.pull_history.PullHistoryController;
-import interface_adapter.pull_history.PullHistoryState;
+import interface_adapter.pull_history.PHState;
 import interface_adapter.pull_history.PullHistoryViewModel;
 import interface_adapter.pull_history.PullHistoryViewModelListener;
 
 import javax.swing.*;
-import javax.swing.border.Border;
 import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.plaf.basic.BasicProgressBarUI;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,7 +46,7 @@ public class PullHistoryView extends JPanel
     // one for each game
     private final Map<String, JTextField> urlFields = new HashMap<>();
     private final Map<String, JLabel> statusLabels = new HashMap<>(); // for the status of importing pulls
-    private final Map<String, Game> games = new HashMap<>();
+    private final List<String> games = new ArrayList<>();
     private final Map<String, JButton> importButtons = new HashMap<>();
     private final Map<String, JTabbedPane> bannerTabs = new HashMap<>();
     private final Map<String, JLabel> imageLabels = new HashMap<>();
@@ -65,13 +62,13 @@ public class PullHistoryView extends JPanel
     private final ImageIcon errorIcon = loadIcon("fail.png");
 
     public PullHistoryView(
-            List<Game> games,
+            List<String> games,
             PullHistoryViewModel pullHistoryViewModel) {
 
         this.pullHistoryViewModel = pullHistoryViewModel;
         pullHistoryViewModel.addListener(this);
 
-        for (Game game : games) {
+        for (String game : games) {
             createGameTab(game);
         }
 
@@ -96,9 +93,6 @@ public class PullHistoryView extends JPanel
                 String warpHistoryUrl =
                         urlFields.get(gameName).getText().trim();
 
-                // Retrieve the corresponding Game entity.
-                Game game = games.get(gameName);
-
                 // show loading icons/text
                 showLoading(gameName);
 
@@ -106,7 +100,7 @@ public class PullHistoryView extends JPanel
                     @Override // we need a swing worker to work in the background so that we don't freeze
                     protected Void doInBackground() { // the application when the importing is working
                         // Execute the use case through the Controller.
-                        pullHistoryController.execute(game, warpHistoryUrl);
+                        pullHistoryController.execute(gameName, warpHistoryUrl);
                         return null;
                     }
 
@@ -131,7 +125,7 @@ public class PullHistoryView extends JPanel
             return;
         }
         // Retrieve the states of all games.
-        for (GamePullHistoryState gameState : pullHistoryViewModel.getStates()) {
+        for (GPHState gameState : pullHistoryViewModel.getStates()) {
 
             String gameName = gameState.getGameName();
 
@@ -158,7 +152,7 @@ public class PullHistoryView extends JPanel
             }
 
             // create one tab per banner type
-            for (PullHistoryState bannerType: gameState.getPullHistories()) {
+            for (PHState bannerType: gameState.getPullHistories()) {
                 String key = key(gameName, bannerType.getType());
 
                 if(!tableModels.containsKey(key)) {
@@ -172,7 +166,7 @@ public class PullHistoryView extends JPanel
     }
 
     // puts numbers and pull rows for one banner into the screen
-    private void fillBanner(String key, PullHistoryState banner) {
+    private void fillBanner(String key, PHState banner) {
         String totalPulls = banner.getTotalPulls();
         totalPullsLabels.get(key).setText(totalPulls); // set the total pulls
         String cost = String.valueOf(Integer.parseInt(totalPulls) * COST_PER_PULL);
@@ -182,13 +176,13 @@ public class PullHistoryView extends JPanel
         DefaultTableModel model = tableModels.get(key);
         model.setRowCount(0);
 
-        List<Collectable> pulls = banner.getPulls();
+        List<Map<String, Object>> pulls = banner.getPulls();
         List<Integer> pities = banner.getPities();
 
         for (int i = 0; i < pulls.size(); i++) {
             model.addRow(new Object[]{
               pulls.size() - i,       // newest pull gets the biggest number
-              pulls.get(i).getName(),
+              pulls.get(i).get("name"),
               pities.get(i)
             });
         }
@@ -271,10 +265,9 @@ public class PullHistoryView extends JPanel
         return box;
     }
 
-    private void createGameTab(Game game) {
+    private void createGameTab(String game) {
 
-        String gameName = game.getName();
-        games.put(gameName, game);
+        games.add(game);
         // Create the components.
 
         // set the title, subtitle and label
@@ -282,7 +275,7 @@ public class PullHistoryView extends JPanel
         title.setFont(new Font("SansSerif", Font.BOLD, 28));
         title.setForeground(TEXT_COLOR);
 
-        JLabel subtitle = new JLabel("Paste your " +gameName+ " link to import your pulls!" );
+        JLabel subtitle = new JLabel("Paste your " +game+ " link to import your pulls!" );
         subtitle.setFont(new Font("SansSerif", Font.BOLD, 16));
         subtitle.setForeground(SECONDARY_TEXT);
 
@@ -316,7 +309,7 @@ public class PullHistoryView extends JPanel
 
         // create picture label
         JLabel picture = new JLabel();
-        imageLabels.put(gameName, picture);
+        imageLabels.put(game, picture);
 
         picture.setHorizontalAlignment(SwingConstants.CENTER);
         status.setHorizontalAlignment(SwingConstants.CENTER);
@@ -329,7 +322,7 @@ public class PullHistoryView extends JPanel
         loadingBar.setBackground(new Color(238, 242, 247));
         loadingBar.setPreferredSize(new Dimension(320, 10));
         loadingBar.setVisible(false);
-        loadingBars.put(gameName, loadingBar);
+        loadingBars.put(game, loadingBar);
 
         JPanel barHolder = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
         barHolder.setOpaque(false);
@@ -351,10 +344,10 @@ public class PullHistoryView extends JPanel
         tabsForGame.setFont(new Font("SansSerif", Font.BOLD, 14));
 
         // Store the components for later access.
-        urlFields.put(gameName, urlField);
-        statusLabels.put(gameName, status);
-        bannerTabs.put(gameName, tabsForGame);
-        importButtons.put(gameName, importButton);
+        urlFields.put(game, urlField);
+        statusLabels.put(game, status);
+        bannerTabs.put(game, tabsForGame);
+        importButtons.put(game, importButton);
 
         // Link box and button side by side
         JPanel inputRow = new JPanel(new BorderLayout(10, 0));
@@ -396,7 +389,7 @@ public class PullHistoryView extends JPanel
         page.add(card, BorderLayout.CENTER);
 
         importButton.addActionListener(this);
-        tabbedPane.addTab(gameName, page);
+        tabbedPane.addTab(game, page);
 
     }
 

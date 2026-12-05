@@ -10,16 +10,16 @@ public class PullHistoryViewModel {
 
     public static final String VIEW_NAME = "pull history";
 
-    private List<GamePullHistoryState> states = new ArrayList<>();
+    private List<GPHState> states = new ArrayList<>();
 
     private final List<PullHistoryViewModelListener> listeners =
             new ArrayList<>();
 
-    public List<GamePullHistoryState> getStates() {
+    public List<GPHState> getStates() {
         return new ArrayList<>(states);
     }
 
-    public void setStates(List<GamePullHistoryState> states) {
+    public void setStates(List<GPHState> states) {
         this.states = new ArrayList<>(states);
     }
 
@@ -29,7 +29,7 @@ public class PullHistoryViewModel {
      *
      * @param newState the updated game state
      */
-    public void updateGameState(GamePullHistoryState newState) {
+    public void updateGameState(GPHState newState) {
 
         for (int i = 0; i < states.size(); i++) {
             if (states.get(i).getGameName().equals(newState.getGameName())) {

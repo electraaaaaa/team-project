@@ -5,10 +5,10 @@ import java.util.Map;
 
 public class GamePullHistories {
 
-    private final Game game;
+    private final String game;
     private final Map<String, PullHistory> histories;
 
-    public GamePullHistories(Game game, Map<String, PullHistory> histories) {
+    public GamePullHistories(String game, Map<String, PullHistory> histories) {
         this.game = game;
         this.histories = histories;
     }
@@ -25,5 +25,5 @@ public class GamePullHistories {
         return new HashMap<>(histories);
     }
 
-    public Game getGame() { return game; }
+    public String getGame() { return game; }
 }

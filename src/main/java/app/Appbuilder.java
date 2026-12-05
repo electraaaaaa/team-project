@@ -14,6 +14,9 @@ import interface_adapter.simulate_pulls.SimulateViewModel;
 import interface_adapter.pull_history.PullHistoryController;
 import interface_adapter.pull_history.PullHistoryPresenter;
 import interface_adapter.pull_history.PullHistoryViewModel;
+import interface_adapter.compare_games.CompareGamesController;
+import interface_adapter.compare_games.CompareGamesPresenter;
+import interface_adapter.compare_games.CompareGamesViewModel;
 import use_case.calculate_probability.ProbabilityInputBoundary;
 import use_case.calculate_probability.ProbabilityInteractor;
 import use_case.calculate_probability.ProbabilityOutputBoundary;
@@ -28,11 +31,14 @@ import use_case.simulate_pulls.SimulateInputBoundary;
 import use_case.simulate_pulls.SimulateInteractor;
 import use_case.simulate_pulls.SimulateOutputBoundary;
 import use_case.simulate_pulls.StatisticsHandler;
+import use_case.compare_games.CompareGamesInteractor;
+
 
 import view.ConversionView;
 import view.ProbabilityView;
 import view.PullHistoryView;
 import view.SimulateView;
+import view.CompareGamesView;
 
 import javax.swing.*;
 import java.awt.*;
@@ -87,13 +93,47 @@ public class Appbuilder {
         cardPanel.setLayout(cardLayout);
     }
 
+
     public Appbuilder addProbabilityView() {
+
+        // Keep Seoyun UC 1
         probabilityViewModel = new ProbabilityViewModel();
-        probabilityView = new ProbabilityView(probabilityViewModel,
-                gameDataAccessObject.getGameNames(), gameDataAccessObject.getBannerTypes());
-        cardPanel.add(probabilityView, probabilityView.getViewName());
+        probabilityView = new ProbabilityView(
+                probabilityViewModel,
+                gameDataAccessObject.getGameNames(),
+                gameDataAccessObject.getBannerTypes()
+        );
+
+        // Add Rebecca UC 4
+        CompareGamesViewModel compareViewModel =
+                new CompareGamesViewModel();
+
+        CompareGamesPresenter comparePresenter =
+                new CompareGamesPresenter(compareViewModel);
+
+        CompareGamesInteractor compareInteractor =
+                new CompareGamesInteractor(
+                        gameDataAccessObject, comparePresenter);
+
+        CompareGamesController compareController =
+                new CompareGamesController(compareInteractor);
+
+        CompareGamesView compareView =
+                new CompareGamesView(compareController, compareViewModel);
+
+        // Add both use cases under the Probability page.
+        JTabbedPane probabilityTabs = new JTabbedPane();
+
+        probabilityTabs.addTab("Single Game", probabilityView);
+        probabilityTabs.addTab("Compare Games", compareView);
+
+        // Register the tabs as the Probability page.
+        cardPanel.add(probabilityTabs, probabilityView.getViewName());
+
         return this;
     }
+
+
 
     public Appbuilder addProbabilityUseCase() {
         final ProbabilityOutputBoundary probabilityOutputBoundary = new ProbabilityPresenter(probabilityViewModel);

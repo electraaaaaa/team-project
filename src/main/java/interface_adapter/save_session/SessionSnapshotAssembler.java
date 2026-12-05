@@ -5,8 +5,8 @@ import interface_adapter.calculate_probability.ProbabilityState;
 import interface_adapter.calculate_probability.ProbabilityViewModel;
 import interface_adapter.cost_conversion.ConversionState;
 import interface_adapter.cost_conversion.ConversionViewModel;
-import interface_adapter.pull_history.GamePullHistoryState;
-import interface_adapter.pull_history.PullHistoryState;
+import interface_adapter.pull_history.GPHState;
+import interface_adapter.pull_history.PHState;
 import interface_adapter.pull_history.PullHistoryViewModel;
 import interface_adapter.session.InputSnapshotProvider;
 import interface_adapter.simulate_pulls.SimulateState;
@@ -88,13 +88,16 @@ public class SessionSnapshotAssembler {
     private PullHistorySnapshot assemblePullHistory() {
         final List<PullHistorySnapshot.GameHistorySnapshot> games = new ArrayList<>();
 
-        for (GamePullHistoryState gameState : pullHistoryViewModel.getStates()) {
+        for (GPHState gameState : pullHistoryViewModel.getStates()) {
             final List<PullHistorySnapshot.BannerSnapshot> banners = new ArrayList<>();
 
-            for (PullHistoryState banner : gameState.getPullHistories()) {
+            for (PHState banner : gameState.getPullHistories()) {
                 final List<PullHistorySnapshot.PullSnapshot> pulls = new ArrayList<>();
-                for (Collectable pull : banner.getPulls()) {
-                    pulls.add(new PullHistorySnapshot.PullSnapshot(pull.getName(),pull.getCollectableType(),pull.getRarity()));
+                for (Map<String, Object> pull : banner.getPulls()) {
+                    String name = pull.get("name").toString();
+                    String type = pull.get("type").toString();
+                    int rarity = Integer.parseInt(pull.get("rarity").toString());
+                    pulls.add(new PullHistorySnapshot.PullSnapshot(name,type,rarity));
                 }
                 banners.add(new PullHistorySnapshot.BannerSnapshot(
                         banner.getType(),

@@ -79,7 +79,7 @@ public class JsonSessionDataAccessObject
         }
     }
 
-    //backup system (
+    //backup system if file is corrupted
         // Move an unreadable file aside so the next autosave does not silently overwrite it.
     private void keepCorruptFile() {
         final File backup = new File(file.getAbsoluteFile().getParentFile(), file.getName() + ".bak");

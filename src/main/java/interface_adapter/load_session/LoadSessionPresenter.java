@@ -1,7 +1,6 @@
 package interface_adapter.load_session;
 
 import entity.Collectable;
-import entity.CollectableFactory;
 import interface_adapter.calculate_probability.ProbabilityState;
 import interface_adapter.calculate_probability.ProbabilityViewModel;
 import interface_adapter.cost_conversion.ConversionState;

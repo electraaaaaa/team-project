@@ -210,7 +210,7 @@ public class Appbuilder {
         // Load
         final LoadSessionOutputBoundary loadPresenter = new LoadSessionPresenter(
                 probabilityViewModel, conversionViewModel, pullHistoryViewModel, simulateViewModel,
-                probabilityView, conversionView, pullHistoryView, simulateView, collectableFactory);
+                probabilityView, conversionView, pullHistoryView, simulateView);
         loadSessionController = new LoadSessionController(
                 new LoadSessionInteractor(sessionDataAccessObject, loadPresenter, collectableFactory));
         return this;

@@ -1,0 +1,45 @@
+@startuml
+skinparam dpi 100
+skinparam classAttributeIconSize 0
+hide empty members
+
+abstract class HoyoverseGameHistoriesTemplate {
+...
+  + HoyoverseGameHistoriesTemplate(collectableFactory : CollectableFactory, gamePullHistoriesFactory : GamePullHistoriesFactory, pullHistoryFactory, PullHistoryFactory)
+  # getPullHistory(authkey : String, authkeyVer: String, signType: String, bannerId : int, bannerName : String) : PullHistory
+  - createRequestUrl(authkey : String, authkeyVer: String, signType: String, endId : String, bannerId : int) : HttpUrl
+  - fetchPage(url : HttpUrl) : JSONArray
+  # {abstract} getAPIURL() : String
+  # {abstract} getPageSize() : int
+  # {abstract} getGameBiz() : String
+  # {abstract} getGameName() : String
+}
+
+class StarRailPullHistoryDataAccessObject {
+  ...
+  + StarRailPullHistoryDataAccessObject(collectableFactory : CollectableFactory, gamePullHistoriesFactory : GamePullHistoriesFactory, pullHistoryFactory, PullHistoryFactory)
+  + getGamePullHistory(game : Game, warpHistoryUrl : String)
+  # getAPIURL() : String
+  # getPageSize() : int
+  # getGameBiz() : String
+  # getGameName() : String
+}
+
+class GenshinPullHistoryDataAccessObject {
+...
+  + GenshinPullHistoryDataAccessObject(collectableFactory : CollectableFactory, gamePullHistoriesFactory : GamePullHistoriesFactory, pullHistoryFactory, PullHistoryFactory)
+  + getGamePullHistory(game : Game, warpHistoryUrl : String)
+  # getAPIURL() : String
+  # getPageSize() : int
+  # getGameBiz() : String
+  # getGameName() : String
+}
+
+interface PullHistoryDataAccessInterface {
+  + getGamePullHistory(game : Game, warpHistoryUrl : String)
+}
+
+HoyoverseGameHistoriesTemplate <|-- StarRailPullHistoryDataAccessObject
+HoyoverseGameHistoriesTemplate <|-- GenshinPullHistoryDataAccessObject
+PullHistoryDataAccessInterface <|.. HoyoverseGameHistoriesTemplate
+@enduml

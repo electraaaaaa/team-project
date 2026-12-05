@@ -19,7 +19,6 @@ public class SimulateController {
      * @param baserate
      * @param softpityincreaserate
      * @param guarenteedLimited
-     * @param pitySystem
      */
     public void execute(String numSims,
                         String pullCountPerSim,
@@ -27,10 +26,9 @@ public class SimulateController {
                         String softpity,
                         String baserate,
                         String softpityincreaserate,
-                        boolean guarenteedLimited,
-                        String pitySystem){
+                        boolean guarenteedLimited){
         final SimulateInputData simulateInputData = new SimulateInputData(numSims, pullCountPerSim, hardpity, softpity,
-                baserate, softpityincreaserate, guarenteedLimited, pitySystem);
+                baserate, softpityincreaserate, guarenteedLimited);
         simulateUseCaseInteractor.execute(simulateInputData);
 
     }

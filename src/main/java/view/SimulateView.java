@@ -1,4 +1,5 @@
 package view;
+import interface_adapter.session.InputSnapshotProvider;
 import interface_adapter.simulate_pulls.SimulateViewModel;
 import interface_adapter.simulate_pulls.SimulateController;
 
@@ -8,11 +9,13 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
 
-public class SimulateView extends JPanel implements SimulateViewModelListener{
+public class SimulateView extends JPanel implements SimulateViewModelListener, InputSnapshotProvider {
 
 
     private final SimulateViewModel simulateViewModel;
@@ -35,7 +38,6 @@ public class SimulateView extends JPanel implements SimulateViewModelListener{
     private final JTextField softPityIncreaseField;
 
     private final JComboBox<String> guaranteedLimitedBox;
-    private final JComboBox<String> gameBox;
 
     // Button
     private final JButton runSimulationButton;
@@ -72,10 +74,6 @@ public class SimulateView extends JPanel implements SimulateViewModelListener{
                 new String[]{"True", "False"}
         );
 
-        // Supported Games
-        gameBox = new JComboBox<>(
-                new String[]{"Genshin Impact", "Honkai: Star Rail"}
-        );
 
         runSimulationButton = new JButton("Run Simulation");
 
@@ -130,8 +128,7 @@ public class SimulateView extends JPanel implements SimulateViewModelListener{
                                     getSoftPity(),
                                     getBaseRate(),
                                     getSoftPityIncrease(),
-                                    getGuaranteedLimited(),
-                                    getSelectedGame()
+                                    getGuaranteedLimited()
                             );
                         }
                     }
@@ -156,8 +153,7 @@ public class SimulateView extends JPanel implements SimulateViewModelListener{
                 "Soft Pity",
                 "Base Rate",
                 "Soft Pity Increase",
-                "Guaranteed Limited",
-                "Game"
+                "Guaranteed Limited"
         };
 
         JComponent[] fields = {
@@ -167,8 +163,7 @@ public class SimulateView extends JPanel implements SimulateViewModelListener{
                 softPityField,
                 baseRateField,
                 softPityIncreaseField,
-                guaranteedLimitedBox,
-                gameBox
+                guaranteedLimitedBox
         };
 
         for (int i = 0; i < labels.length; i++) {
@@ -363,10 +358,6 @@ public class SimulateView extends JPanel implements SimulateViewModelListener{
                 .equals("True");
     }
 
-    public String getSelectedGame() {
-        return (String) gameBox.getSelectedItem();
-    }
-
     // ==========================================
     // Output methods (called by presenter)
     // ==========================================
@@ -426,5 +417,30 @@ public class SimulateView extends JPanel implements SimulateViewModelListener{
 
     public void setSimulateController(SimulateController controller) {
         this.simulateController = controller;
+    }
+
+    @Override
+    public Map<String, String> captureInputs() {
+        final Map<String, String> inputs = new HashMap<>();
+        inputs.put("numSims", simulationsField.getText());
+        inputs.put("pullsPerSim", pullsField.getText());
+        inputs.put("hardPity", hardPityField.getText());
+        inputs.put("softPity", softPityField.getText());
+        inputs.put("baseRate", baseRateField.getText());
+        inputs.put("softPityIncrease", softPityIncreaseField.getText());
+        inputs.put("guaranteedLimited", String.valueOf(getGuaranteedLimited()));
+        return inputs;
+    }
+
+    @Override
+    public void restoreInputs(Map<String, String> inputs) {
+        simulationsField.setText(inputs.getOrDefault("numSims", ""));
+        pullsField.setText(inputs.getOrDefault("pullsPerSim", ""));
+        hardPityField.setText(inputs.getOrDefault("hardPity", ""));
+        softPityField.setText(inputs.getOrDefault("softPity", ""));
+        baseRateField.setText(inputs.getOrDefault("baseRate", ""));
+        softPityIncreaseField.setText(inputs.getOrDefault("softPityIncrease", ""));
+        guaranteedLimitedBox.setSelectedItem(
+                "true".equals(inputs.get("guaranteedLimited")) ? "True" : "False");
     }
 }

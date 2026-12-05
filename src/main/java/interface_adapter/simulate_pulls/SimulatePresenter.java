@@ -13,7 +13,6 @@ public class SimulatePresenter implements SimulateOutputBoundary{
     }
     @Override
     public void prepareSuccessView(SimulateOutputData data) {
-        //TODO: fill in the prepare success view
         simulateViewModel.getState().setErrorState("");
         //Output Data Variables
         simulateViewModel.getState().setChart(data.getChart());

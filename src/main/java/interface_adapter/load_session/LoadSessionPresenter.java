@@ -5,8 +5,8 @@ import interface_adapter.calculate_probability.ProbabilityState;
 import interface_adapter.calculate_probability.ProbabilityViewModel;
 import interface_adapter.cost_conversion.ConversionState;
 import interface_adapter.cost_conversion.ConversionViewModel;
-import interface_adapter.pull_history.GamePullHistoryState;
-import interface_adapter.pull_history.PullHistoryState;
+import interface_adapter.pull_history.GPHState;
+import interface_adapter.pull_history.PHState;
 import interface_adapter.pull_history.PullHistoryViewModel;
 import interface_adapter.session.InputSnapshotProvider;
 import interface_adapter.simulate_pulls.SimulateState;
@@ -133,11 +133,11 @@ public class LoadSessionPresenter implements LoadSessionOutputBoundary {
         }
         if (saved.getGames() != null) {
             for (PullHistorySnapshot.GameHistorySnapshot game : saved.getGames()) {
-                final GamePullHistoryState gameState = findOrCreateGameState(game.getGameName());
+                final GPHState gameState = findOrCreateGameState(game.getGameName());
                 gameState.setErrorMessage(orEmpty(game.getErrorMessage()));
 
                 // Replace the banners instead of adding to them, so loading twice cannot duplicate.
-                final List<PullHistoryState> banners = new ArrayList<>();
+                final List<PHState> banners = new ArrayList<>();
                 if (game.getBanners() != null) {
                     for (PullHistorySnapshot.BannerSnapshot banner : game.getBanners()) {
                         banners.add(toBannerState(banner,outputData.getPulls(game.getGameName(),banner.getType())));
@@ -149,29 +149,37 @@ public class LoadSessionPresenter implements LoadSessionOutputBoundary {
         pullHistoryViewModel.fireStateChanged();
     }
 
-    private PullHistoryState toBannerState(PullHistorySnapshot.BannerSnapshot saved, List<Collectable> builtPulls) {
+    private PHState toBannerState(PullHistorySnapshot.BannerSnapshot saved, List<Collectable> builtPulls) {
         final List<Integer> savedPities = saved.getPities() == null
                 ? new ArrayList<>() : saved.getPities();
 
         // The table reads pulls and pities side by side, so they must be the same length.
         final int rows = Math.min(builtPulls.size(), savedPities.size());
-        final PullHistoryState state = new PullHistoryState();
+        final PHState state = new PHState();
         state.setType(orEmpty(saved.getType()));
         // sets the pulls and pities to a new arraylist with the maximum size as the mins.
         state.setTotalPulls(isBlank(saved.getTotalPulls()) ? "0" : saved.getTotalPulls());
         state.setCurrentPity(isBlank(saved.getCurrentPity()) ? "0" : saved.getCurrentPity());
-        state.setPulls(new ArrayList<>(builtPulls.subList(0,rows)));
+        List<Map<String, Object>> savedPulls = new ArrayList<>();
+        for(int i=0; i< rows; i++){
+            Map<String, Object> pull = new HashMap<>(3);
+            pull.put("name", builtPulls.get(i).getName());
+            pull.put("type", builtPulls.get(i).getCollectableType());
+            pull.put("rarity", builtPulls.get(i).getRarity());
+            savedPulls.add(pull);
+        }
+        state.setPulls(savedPulls);
         state.setPities(new ArrayList<>(savedPities.subList(0,rows)));
         return state;
     }
 
-    private GamePullHistoryState findOrCreateGameState(String gameName) {
-        for (GamePullHistoryState existing : pullHistoryViewModel.getStates()) {
+    private GPHState findOrCreateGameState(String gameName) {
+        for (GPHState existing : pullHistoryViewModel.getStates()) {
             if (existing.getGameName().equals(gameName)) {
                 return existing;
             }
         }
-        final GamePullHistoryState created = new GamePullHistoryState();
+        final GPHState created = new GPHState();
         created.setGameName(gameName);
         pullHistoryViewModel.getStates().add(created);
         return created;

@@ -1,14 +1,12 @@
 
 package interface_adapter.pull_history;
 
-import entity.Game;
-import entity.GamePullHistories;
-import entity.PullHistory;
 import use_case.pull_history.PullHistoryOutputBoundary;
 import use_case.pull_history.PullHistoryOutputData;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Presenter for the Pull History Use Case.
@@ -24,28 +22,25 @@ public class PullHistoryPresenter implements PullHistoryOutputBoundary {
     @Override
     public void prepareSuccessView(PullHistoryOutputData outputData) {
 
-        GamePullHistories gameHistories =
+        List<Map<String, Object>> gameHistories =
                 outputData.getGamePullHistories();
 
         GamePullHistoryState gameState = new GamePullHistoryState();
 
-        gameState.setGameName(gameHistories.getGame().getName());
+        gameState.setGameName(outputData.getGame());
 
         List<PullHistoryState> pullHistoryStates = new ArrayList<>();
 
-        for (PullHistory history : gameHistories.getAllHistories().values()) {
+        for (Map<String, Object> history : gameHistories) {
 
             PullHistoryState pullHistoryState = new PullHistoryState();
 
-            pullHistoryState.setType(history.getType());
-            pullHistoryState.setTotalPulls(
-                    String.valueOf(history.getTotalPulls()));
-            pullHistoryState.setCurrentPity(
-                    String.valueOf(history.getCurrentPity()));
-            pullHistoryState.setPulls(
-                    history.getPullList()
-            );
-            pullHistoryState.setPities(history.getPityPerPull());
+            pullHistoryState.setType(history.get("type").toString());
+            pullHistoryState.setTotalPulls(history.get("totalPulls").toString());
+            pullHistoryState.setCurrentPity(history.get("currentPity").toString());
+
+            pullHistoryState.setPulls((List<Map<String, Object>>) history.get("pulls"));
+            pullHistoryState.setPities((List<Integer>) history.get("pities"));
             pullHistoryStates.add(pullHistoryState);
         }
 
@@ -59,13 +54,13 @@ public class PullHistoryPresenter implements PullHistoryOutputBoundary {
     }
 
     @Override
-    public void prepareFailView(Game game, String errorMessage) {
+    public void prepareFailView(String game, String errorMessage) {
 
         GamePullHistoryState gameState = findGameState(game);
 
         if (gameState == null) {
             gameState = new GamePullHistoryState();
-            gameState.setGameName(game.getName());
+            gameState.setGameName(game);
         }
 
         // Preserve existing pull histories and update only the error.
@@ -81,10 +76,10 @@ public class PullHistoryPresenter implements PullHistoryOutputBoundary {
      * @param game the game to find
      * @return the existing state, or null if none exists
      */
-    private GamePullHistoryState findGameState(Game game) {
+    private GamePullHistoryState findGameState(String game) {
 
         for (GamePullHistoryState state : viewModel.getStates()) {
-            if (state.getGameName().equals(game.getName())) {
+            if (state.getGameName().equals(game)) {
                 return state;
             }
         }

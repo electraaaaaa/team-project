@@ -19,7 +19,7 @@ public class StarRailPullHistoryDataAccessObject
 
 
     @Override
-    public GamePullHistories getGamePullHistory(Game game, String warpHistoryUrl) {
+    public GamePullHistories getGamePullHistory(String game, String warpHistoryUrl) {
 
         HttpUrl originalUrl = HttpUrl.parse(warpHistoryUrl);
 

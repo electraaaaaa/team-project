@@ -1,9 +1,8 @@
 package interface_adapter.pull_history;
 
-import entity.Collectable;
-
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * State for the pull history of one banner type.
@@ -14,15 +13,15 @@ public class PullHistoryState {
     private String totalPulls = "";
     private String currentPity = "";
 
-    private List<Collectable> pulls = new ArrayList<>();
+    private List<Map<String, Object>> pulls = new ArrayList<>();
     private List<Integer> pities = new ArrayList<>();
 
     public List<Integer> getPities() { return pities; }
     public void setPities(List<Integer> pities) { this.pities = pities; }
 
-    public List<Collectable> getPulls() {return pulls;}
+    public List<Map<String, Object>> getPulls() {return pulls;}
 
-    public void setPulls(List<Collectable> pulls) {this.pulls = pulls;}
+    public void setPulls(List<Map<String, Object>> pulls) {this.pulls = pulls;}
 
     public String getType() {
         return type;

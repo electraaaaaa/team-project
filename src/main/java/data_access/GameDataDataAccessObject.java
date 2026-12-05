@@ -27,4 +27,11 @@ public class GameDataDataAccessObject implements GameDataAccessInterface {
 
         return games;
     }
+
+    public List<String> getGameNames() {
+        List<String> gamesNames = new ArrayList<>();
+        gamesNames.add(starRailDAO.getGame().getName());
+        gamesNames.add(genshinDAO.getGame().getName());
+        return gamesNames;
+    }
 }

@@ -17,6 +17,7 @@ import javax.swing.plaf.basic.BasicProgressBarUI;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,7 +50,7 @@ public class PullHistoryView extends JPanel
     // one for each game
     private final Map<String, JTextField> urlFields = new HashMap<>();
     private final Map<String, JLabel> statusLabels = new HashMap<>(); // for the status of importing pulls
-    private final Map<String, Game> games = new HashMap<>();
+    private final List<String> games = new ArrayList<>();
     private final Map<String, JButton> importButtons = new HashMap<>();
     private final Map<String, JTabbedPane> bannerTabs = new HashMap<>();
     private final Map<String, JLabel> imageLabels = new HashMap<>();
@@ -65,13 +66,13 @@ public class PullHistoryView extends JPanel
     private final ImageIcon errorIcon = loadIcon("fail.png");
 
     public PullHistoryView(
-            List<Game> games,
+            List<String> games,
             PullHistoryViewModel pullHistoryViewModel) {
 
         this.pullHistoryViewModel = pullHistoryViewModel;
         pullHistoryViewModel.addListener(this);
 
-        for (Game game : games) {
+        for (String game : games) {
             createGameTab(game);
         }
 
@@ -96,9 +97,6 @@ public class PullHistoryView extends JPanel
                 String warpHistoryUrl =
                         urlFields.get(gameName).getText().trim();
 
-                // Retrieve the corresponding Game entity.
-                Game game = games.get(gameName);
-
                 // show loading icons/text
                 showLoading(gameName);
 
@@ -106,7 +104,7 @@ public class PullHistoryView extends JPanel
                     @Override // we need a swing worker to work in the background so that we don't freeze
                     protected Void doInBackground() { // the application when the importing is working
                         // Execute the use case through the Controller.
-                        pullHistoryController.execute(game, warpHistoryUrl);
+                        pullHistoryController.execute(gameName, warpHistoryUrl);
                         return null;
                     }
 
@@ -182,13 +180,13 @@ public class PullHistoryView extends JPanel
         DefaultTableModel model = tableModels.get(key);
         model.setRowCount(0);
 
-        List<Collectable> pulls = banner.getPulls();
+        List<Map<String, Object>> pulls = banner.getPulls();
         List<Integer> pities = banner.getPities();
 
         for (int i = 0; i < pulls.size(); i++) {
             model.addRow(new Object[]{
               pulls.size() - i,       // newest pull gets the biggest number
-              pulls.get(i).getName(),
+              pulls.get(i).get("name"),
               pities.get(i)
             });
         }
@@ -271,10 +269,10 @@ public class PullHistoryView extends JPanel
         return box;
     }
 
-    private void createGameTab(Game game) {
+    private void createGameTab(String game) {
 
-        String gameName = game.getName();
-        games.put(gameName, game);
+        String gameName = game;
+        games.add(gameName);
         // Create the components.
 
         // set the title, subtitle and label

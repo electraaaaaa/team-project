@@ -37,14 +37,13 @@ Our system is designed to help players analyze and better understand their gacha
 ## User Stories
 
 ### User Story 1: Calculate Pull Probability
-As a player, I want to enter my current pull history, so that I can see my probability of pulling a 5-star within N pulls.
-- As a user, I want to figure out how many pulls give me the best chance of getting a 5-star without spending too much money (minimum problem).
+As a user, I want to enter my current pity and the number of pulls I plan to make, so that I can see my chance of getting a 5-star.
 
 ### User Story 2 Pull Simulation
-As a player, I want to simulate thousands of pull sessions from my current state (default = 0 pulls) , so that I can see the distribution of outcomes.
+As a user, I want to simulate thousands of pull sessions from my current state (default = 0 pulls) , so that I can see the distribution of outcomes.
 
 ### User Story 3
-As a player, I want to see the estimated cost of a given number of pulls in my chosen currency, so that I understand the real spending involved.
+As a user, I want to see the estimated cost of a given number of pulls in my chosen currency, so that I understand the real spending involved.
 
 ### User Story 4 
 As a user, I want to compare the pity systems of Hoyoverse games side by side, so that I can see which is more favourable. 
@@ -65,14 +64,14 @@ As a user, I want to be able to see the standardized probabilities of getting a 
 **Primary actor:** Player
 
 **Preconditions:**
-- The pity rules (base rate, soft pity, hard pity) for each supported game are available to the system.
+- The pity rules (base rate, soft pity, hard pity) for each supported game and banner type are available to the system.
 
 **Trigger:** The player asks the system to calculate their probability of pulling a 5-star.
 
 **Success outcome:** The player is shown their probability of getting at least one 5-star within the chosen number of pulls.
 
 **Main success scenario:**
-1. The player selects a game.
+1. The player selects a game and a banner type (character, weapon, or standard).
 2. The player enters their current pity (the number of pulls since their last 5-star) and the number of pulls they plan to make.
 3. The system checks that the input is valid.
 4. The system calculates the probability of getting at least one 5-star within that number of pulls, based on the game's pity rules.
@@ -115,25 +114,25 @@ As a user, I want to be able to see the standardized probabilities of getting a 
 ### Use Case 3: Calculate Pull Cost in Chosen Currency
 **Primary actor:** Player
 
-**Precondition:** System has at least one game with configured pull types, in-game currency per pull for the pull types, and real money pricing for in-game currency.
+**Precondition:** System has at least one game with configured in-game currency per pull and real money pricing for in-game currency.
 
 **Trigger:** The player chooses to calculate the cost of pulls.
 
 **Main success scenario:** 
-1. Player selects game, pull type, number of pulls, and currency.
+1. Player selects game, enters number of pulls, and selects a currency.
 2. System retrieves in-game currency cost per pull.
 3. System calculates total in-game currency required.
-4. System retrieves pricing information in original currency and calculates real money cost.
+4. System retrieves pricing information in original currency and calculates real money cost using the best value price.
 5. System retrieves exchange rates and converts cost into chosen currency.
-6. System displays calculated cost.
+6. System displays the estimated cost.
 
 **Extensions:**
- - Invalid input: system explains error, asks for another input.
+ - Invalid input: system explains error, asks for another input
  - Chosen currency is the same as original currency: system skips exchange rate retrieval and conversion
  - Failed exchange rate retrieval: system informs user, system skips conversion, system displays result in original currency
  - User cancels: use case ends
 
-**Success outcome:** Player sees calculated cost of selected game, pull type, and number of pulls in chosen currency.
+**Success outcome:** Player sees estimated cost of the selected game and number of pulls in the chosen currency.
 
 
 ### Use Case 4 : Compare Across Games 
@@ -218,7 +217,12 @@ Get data from games other than Hoyoverse games, such as Reverse 1999, Pokemon TC
 
 ## Entities
 
-### Entity 1
+### Entity 1: PitySystem
+Stores the pity rules for one banner: the base 5-star rate, the pull where soft pity starts, how much the rate goes up each pull during soft pity, and the hard pity.
+- `getRateAt(pullNumber)`: the 5-star rate for a given pull.
+- `probabilityWithin(currentPity, pulls)`: the chance of getting at least one 5-star within the planned pulls.
+
+Used by Use Case 1 (Calculate Pull Probability) and Use Case 4 (Compare Across Games).
 
 ### Entity 2
 
@@ -227,6 +231,12 @@ Get data from games other than Hoyoverse games, such as Reverse 1999, Pokemon TC
 ---
 
 ## API Usage
+
+**API Name:** Frankfurter
+
+**Documentation:** https://frankfurter.dev/
+
+**How it is used in the program:** Retrieves supported currencies for the currency dropdown menu and retrieves exchange rates to convert the estimated CAD cost into the player's chosen currency.
 
 **API Name:**
 

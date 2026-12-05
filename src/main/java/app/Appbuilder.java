@@ -1,16 +1,16 @@
 package app;
 
 import data_access.*;
-import entity.CollectableFactory;
-import entity.Game;
-import entity.GameFactory;
-import entity.GamePullHistoriesFactory;
+import entity.*;
 import interface_adapter.calculate_probability.ProbabilityController;
 import interface_adapter.calculate_probability.ProbabilityPresenter;
 import interface_adapter.calculate_probability.ProbabilityViewModel;
 import interface_adapter.cost_conversion.ConversionController;
 import interface_adapter.cost_conversion.ConversionPresenter;
 import interface_adapter.cost_conversion.ConversionViewModel;
+import interface_adapter.simulate_pulls.SimulateController;
+import interface_adapter.simulate_pulls.SimulatePresenter;
+import interface_adapter.simulate_pulls.SimulateViewModel;
 import interface_adapter.pull_history.PullHistoryController;
 import interface_adapter.pull_history.PullHistoryPresenter;
 import interface_adapter.pull_history.PullHistoryViewModel;
@@ -20,17 +20,25 @@ import use_case.calculate_probability.ProbabilityOutputBoundary;
 import use_case.cost_conversion.ConversionInputBoundary;
 import use_case.cost_conversion.ConversionInteractor;
 import use_case.cost_conversion.ConversionOutputBoundary;
+import use_case.pull_history.PullHistoryDataAccessInterface;
 import use_case.pull_history.PullHistoryInputBoundary;
 import use_case.pull_history.PullHistoryInteractor;
 import use_case.pull_history.PullHistoryOutputBoundary;
+import use_case.simulate_pulls.SimulateInputBoundary;
+import use_case.simulate_pulls.SimulateInteractor;
+import use_case.simulate_pulls.SimulateOutputBoundary;
+import use_case.simulate_pulls.StatisticsHandler;
+
 import view.ConversionView;
 import view.ProbabilityView;
 import view.PullHistoryView;
+import view.SimulateView;
 
 import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 // add each use case's view and use case here
 public class Appbuilder {
@@ -39,11 +47,19 @@ public class Appbuilder {
 
     CollectableFactory collectableFactory = new CollectableFactory();
     GamePullHistoriesFactory gamePullHistoriesFactory = new GamePullHistoriesFactory();
+    PullHistoryFactory pullHistoryFactory = new PullHistoryFactory();
     GameFactory gameFactory = new GameFactory();
 
     private final InMemoryGameDataAccessObject gameDataAccessObject = new InMemoryGameDataAccessObject();
     private final StarRailPullHistoryDataAccessObject starRailPullHistoryDataAccessObject =
-            new StarRailPullHistoryDataAccessObject(collectableFactory, gamePullHistoriesFactory);
+            new StarRailPullHistoryDataAccessObject(collectableFactory, gamePullHistoriesFactory, pullHistoryFactory);
+    private final GenshinPullHistoryDataAccessObject genshinPullHistoryDataAccessObject =
+            new GenshinPullHistoryDataAccessObject(collectableFactory, gamePullHistoriesFactory, pullHistoryFactory);
+    Map<String, PullHistoryDataAccessInterface> daoMap =
+      Map.of(
+         "Genshin Impact", genshinPullHistoryDataAccessObject,
+        "Honkai: Star Rail", starRailPullHistoryDataAccessObject
+      );
     private final GenshinGameDataAccessObject genshinGameDataAccessObject =
             new GenshinGameDataAccessObject(gameFactory);
     private final StarRailGameDataAccessObject starRailGameDataAccessObject =
@@ -62,6 +78,9 @@ public class Appbuilder {
 
     private PullHistoryViewModel pullHistoryViewModel;
     private PullHistoryView pullHistoryView;
+
+    private SimulateViewModel simulateViewModel;
+    private SimulateView simulateView;
 
     public Appbuilder() {
         this.games = gameDataDataAccessObject.getAllGames();
@@ -124,7 +143,7 @@ public class Appbuilder {
                 new PullHistoryPresenter(pullHistoryViewModel);
         PullHistoryInputBoundary pullHistoryInteractor =
                 new PullHistoryInteractor(
-                        starRailPullHistoryDataAccessObject,
+                        daoMap,
                         pullHistoryPresenter
                 );
         PullHistoryController pullHistoryController =
@@ -132,6 +151,33 @@ public class Appbuilder {
 
         pullHistoryView.setPullHistoryController(pullHistoryController);
         return this;
+    }
+
+    public Appbuilder addSimulateView() {
+        simulateViewModel = new SimulateViewModel();
+        simulateView = new SimulateView(simulateViewModel);
+        cardPanel.add(simulateView, simulateViewModel.VIEW_NAME);
+        return this;
+    }
+
+    public Appbuilder addSimulateUseCase() {
+        SimulateOutputBoundary simulatePresenter =
+                new SimulatePresenter(simulateViewModel);
+        StatisticsHandler statisticsHandler = new StatisticsHandler();
+        SimulateInputBoundary simulateInteractor =
+                new SimulateInteractor(simulatePresenter, statisticsHandler);
+        SimulateController simulateController =
+                new SimulateController(simulateInteractor);
+
+        simulateView.setSimulateController(simulateController);
+        return this;
+    }
+
+    private void showCostConversionFromProbability() {
+        conversionView.setInputs(
+                probabilityView.getSelectedGame(),
+                probabilityView.getPlannedPulls());
+        cardLayout.show(cardPanel, ConversionViewModel.VIEW_NAME);
     }
 
     public JFrame build() {
@@ -145,10 +191,12 @@ public class Appbuilder {
         JButton probabilityButton = new JButton("Probability");
         JButton conversionButton = new JButton("Pull Cost");
         JButton pullHistoryButton = new JButton("Pull History");
+        JButton simulateButton = new JButton("Simulate Pulls");
 
         navigationPanel.add(probabilityButton);
         navigationPanel.add(conversionButton);
         navigationPanel.add(pullHistoryButton);
+        navigationPanel.add(simulateButton);
 
         // Switch between views when buttons are clicked
         probabilityButton.addActionListener(event ->
@@ -159,6 +207,11 @@ public class Appbuilder {
 
         pullHistoryButton.addActionListener(event ->
                 cardLayout.show(cardPanel, PullHistoryViewModel.VIEW_NAME));
+
+        simulateButton.addActionListener(event ->
+                cardLayout.show(cardPanel, SimulateViewModel.VIEW_NAME));
+
+        probabilityView.setConvertToCostAction(this::showCostConversionFromProbability);
 
         // Assemble the navigation and the cards
         mainPanel.add(navigationPanel, BorderLayout.WEST);

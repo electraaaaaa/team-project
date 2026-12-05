@@ -8,6 +8,11 @@ import interface_adapter.calculate_probability.ProbabilityViewModel;
 import interface_adapter.cost_conversion.ConversionController;
 import interface_adapter.cost_conversion.ConversionPresenter;
 import interface_adapter.cost_conversion.ConversionViewModel;
+import interface_adapter.load_session.LoadSessionController;
+import interface_adapter.load_session.LoadSessionPresenter;
+import interface_adapter.save_session.SaveSessionController;
+import interface_adapter.save_session.SaveSessionPresenter;
+import interface_adapter.save_session.SessionSnapshotAssembler;
 import interface_adapter.simulate_pulls.SimulateController;
 import interface_adapter.simulate_pulls.SimulatePresenter;
 import interface_adapter.simulate_pulls.SimulateViewModel;
@@ -20,10 +25,14 @@ import use_case.calculate_probability.ProbabilityOutputBoundary;
 import use_case.cost_conversion.ConversionInputBoundary;
 import use_case.cost_conversion.ConversionInteractor;
 import use_case.cost_conversion.ConversionOutputBoundary;
+import use_case.load_session.LoadSessionInteractor;
+import use_case.load_session.LoadSessionOutputBoundary;
 import use_case.pull_history.PullHistoryDataAccessInterface;
 import use_case.pull_history.PullHistoryInputBoundary;
 import use_case.pull_history.PullHistoryInteractor;
 import use_case.pull_history.PullHistoryOutputBoundary;
+import use_case.save_session.SaveSessionInteractor;
+import use_case.save_session.SaveSessionOutputBoundary;
 import use_case.simulate_pulls.SimulateInputBoundary;
 import use_case.simulate_pulls.SimulateInteractor;
 import use_case.simulate_pulls.SimulateOutputBoundary;
@@ -42,6 +51,8 @@ import java.util.Map;
 
 // add each use case's view and use case here
 public class Appbuilder {
+    private static final int AUTOSAVE_DELAY_MILLIS = 1000;
+
     private final JPanel cardPanel = new JPanel();
     private final CardLayout cardLayout = new CardLayout();
 
@@ -81,6 +92,9 @@ public class Appbuilder {
 
     private SimulateViewModel simulateViewModel;
     private SimulateView simulateView;
+
+    private LoadSessionController loadSessionController;
+    private AutoSaver autoSaver;
 
     public Appbuilder() {
         this.games = gameDataDataAccessObject.getAllGames();
@@ -170,6 +184,33 @@ public class Appbuilder {
                 new SimulateController(simulateInteractor);
 
         simulateView.setSimulateController(simulateController);
+        return this;
+    }
+
+    /**
+     * Wires the Save Session and Load Session use cases. Call after every view and use case
+     * has been added. The actual load and the autosave listeners are started in build().
+     */
+    public Appbuilder addSessionPersistence() {
+        final JsonSessionDataAccessObject sessionDataAccessObject =
+                new JsonSessionDataAccessObject(JsonSessionDataAccessObject.defaultLocation());
+
+        // Save
+        final SaveSessionOutputBoundary savePresenter = new SaveSessionPresenter();
+        final SaveSessionInteractor saveInteractor =
+                new SaveSessionInteractor(sessionDataAccessObject, savePresenter);
+        final SessionSnapshotAssembler assembler = new SessionSnapshotAssembler(
+                probabilityViewModel, conversionViewModel, pullHistoryViewModel, simulateViewModel,
+                probabilityView, conversionView, pullHistoryView, simulateView);
+        autoSaver = new AutoSaver(
+                new SaveSessionController(saveInteractor, assembler), AUTOSAVE_DELAY_MILLIS);
+
+        // Load
+        final LoadSessionOutputBoundary loadPresenter = new LoadSessionPresenter(
+                probabilityViewModel, conversionViewModel, pullHistoryViewModel, simulateViewModel,
+                probabilityView, conversionView, pullHistoryView, simulateView, collectableFactory);
+        loadSessionController = new LoadSessionController(
+                new LoadSessionInteractor(sessionDataAccessObject, loadPresenter));
         return this;
     }
 

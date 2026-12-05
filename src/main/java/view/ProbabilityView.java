@@ -4,15 +4,18 @@ import interface_adapter.calculate_probability.ProbabilityController;
 import interface_adapter.calculate_probability.ProbabilityState;
 import interface_adapter.calculate_probability.ProbabilityViewModel;
 import interface_adapter.calculate_probability.ProbabilityViewModelListener;
+import interface_adapter.session.InputSnapshotProvider;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The View for when the player calculates their pull probability.
  */
-public class ProbabilityView extends JPanel implements ProbabilityViewModelListener {
+public class ProbabilityView extends JPanel implements ProbabilityViewModelListener, InputSnapshotProvider {
 
     private final ProbabilityViewModel probabilityViewModel;
     private ProbabilityController probabilityController;
@@ -146,5 +149,30 @@ public class ProbabilityView extends JPanel implements ProbabilityViewModelListe
         }
         // html so long descriptions wrap inside the cell
         bannerDescriptionLabel.setText("<html>" + description + "</html>");
+    }
+    @Override
+    public Map<String, String> captureInputs() {
+        final Map<String, String> inputs = new HashMap<>();
+        inputs.put("game", getSelectedGame());
+        inputs.put("bannerType", (String) bannerTypeInputField.getSelectedItem());
+        inputs.put("pity", pityInputField.getText());
+        inputs.put("pulls", pullsInputField.getText());
+        return inputs;
+    }
+
+    @Override
+    public void restoreInputs(Map<String, String> inputs) {
+        if (inputs.get("game") != null) {
+            gameInputField.setSelectedItem(inputs.get("game"));
+        }
+        if (inputs.get("bannerType") != null) {
+            bannerTypeInputField.setSelectedItem(inputs.get("bannerType"));
+        }
+        if (inputs.get("pity") != null) {
+            pityInputField.setText(inputs.get("pity"));
+        }
+        if (inputs.get("pulls") != null) {
+            pullsInputField.setText(inputs.get("pulls"));
+        }
     }
 }

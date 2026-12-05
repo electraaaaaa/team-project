@@ -8,6 +8,7 @@ import interface_adapter.pull_history.PullHistoryController;
 import interface_adapter.pull_history.PullHistoryState;
 import interface_adapter.pull_history.PullHistoryViewModel;
 import interface_adapter.pull_history.PullHistoryViewModelListener;
+import interface_adapter.session.InputSnapshotProvider;
 
 import javax.swing.*;
 import javax.swing.border.Border;
@@ -25,7 +26,7 @@ import java.util.Map;
  * The View for the Pull History Use Case.
  */
 public class PullHistoryView extends JPanel
-        implements ActionListener, PullHistoryViewModelListener {
+        implements ActionListener, PullHistoryViewModelListener, InputSnapshotProvider {
 
     private static final int COST_PER_PULL = 160;
 
@@ -431,5 +432,24 @@ public class PullHistoryView extends JPanel
         bar.setVisible(false); // set the bar invisible
 
         importButtons.get(gameName).setEnabled(true);
+    }
+
+    @Override
+    public Map<String, String> captureInputs() {
+        final Map<String, String> inputs = new HashMap<>();
+        for (Map.Entry<String, JTextField> entry : urlFields.entrySet()) {
+            inputs.put(entry.getKey(), entry.getValue().getText());
+        }
+        return inputs;
+    }
+
+    @Override
+    public void restoreInputs(Map<String, String> inputs) {
+        for (Map.Entry<String, String> entry : inputs.entrySet()) {
+            final JTextField field = urlFields.get(entry.getKey());
+            if (field != null && entry.getValue() != null) {
+                field.setText(entry.getValue());
+            }
+        }
     }
 }

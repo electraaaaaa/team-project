@@ -1,0 +1,163 @@
+package interface_adapter.save_session;
+
+import entity.Collectable;
+import interface_adapter.calculate_probability.ProbabilityState;
+import interface_adapter.calculate_probability.ProbabilityViewModel;
+import interface_adapter.cost_conversion.ConversionState;
+import interface_adapter.cost_conversion.ConversionViewModel;
+import interface_adapter.pull_history.GamePullHistoryState;
+import interface_adapter.pull_history.PullHistoryState;
+import interface_adapter.pull_history.PullHistoryViewModel;
+import interface_adapter.session.InputSnapshotProvider;
+import interface_adapter.simulate_pulls.SimulateState;
+import interface_adapter.simulate_pulls.SimulateViewModel;
+import org.jfree.chart.JFreeChart;
+import org.jfree.chart.plot.XYPlot;
+import org.jfree.data.xy.IntervalXYDataset;
+import use_case.session.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Builds a SessionSnapshot from the ViewModel states plus the input fields
+ * that the states do not store.
+ */
+public class SessionSnapshotAssembler {
+
+    private final ProbabilityViewModel probabilityViewModel;
+    private final ConversionViewModel conversionViewModel;
+    private final PullHistoryViewModel pullHistoryViewModel;
+    private final SimulateViewModel simulateViewModel;
+
+    private final InputSnapshotProvider probabilityInputs;
+    private final InputSnapshotProvider conversionInputs;
+    private final InputSnapshotProvider pullHistoryInputs;
+    private final InputSnapshotProvider simulateInputs;
+
+    public SessionSnapshotAssembler(ProbabilityViewModel probabilityViewModel,
+                                    ConversionViewModel conversionViewModel,
+                                    PullHistoryViewModel pullHistoryViewModel,
+                                    SimulateViewModel simulateViewModel,
+                                    InputSnapshotProvider probabilityInputs,
+                                    InputSnapshotProvider conversionInputs,
+                                    InputSnapshotProvider pullHistoryInputs,
+                                    InputSnapshotProvider simulateInputs) {
+        this.probabilityViewModel = probabilityViewModel;
+        this.conversionViewModel = conversionViewModel;
+        this.pullHistoryViewModel = pullHistoryViewModel;
+        this.simulateViewModel = simulateViewModel;
+        this.probabilityInputs = probabilityInputs;
+        this.conversionInputs = conversionInputs;
+        this.pullHistoryInputs = pullHistoryInputs;
+        this.simulateInputs = simulateInputs;
+    }
+
+    public SessionSnapshot assemble() {
+        return new SessionSnapshot(
+                assembleProbability(),
+                assembleConversion(),
+                assemblePullHistory(),
+                assembleSimulate());
+    }
+
+    private ProbabilitySnapshot assembleProbability() {
+        final ProbabilityState state = probabilityViewModel.getState();
+        return new ProbabilitySnapshot(
+                probabilityInputs.captureInputs(),
+                state.getProbabilityText(),
+                state.getGuaranteeMessage(),
+                state.getErrorMessage());
+    }
+
+    private ConversionSnapshot assembleConversion() {
+        final ConversionState state = conversionViewModel.getState();
+        // The three inputs come from the view because the state only copies them on "Calculate".
+        final Map<String, String> inputs = conversionInputs.captureInputs();
+        return new ConversionSnapshot(
+                inputs.get("game"),
+                inputs.get("pulls"),
+                inputs.get("currency"),
+                state.getCostText(),
+                state.getWarningMessage(),
+                state.getConversionError(),
+                state.isShowingResult());
+    }
+
+    private PullHistorySnapshot assemblePullHistory() {
+        final List<PullHistorySnapshot.GameHistorySnapshot> games = new ArrayList<>();
+
+        for (GamePullHistoryState gameState : pullHistoryViewModel.getStates()) {
+            final List<PullHistorySnapshot.BannerSnapshot> banners = new ArrayList<>();
+
+            for (PullHistoryState banner : gameState.getPullHistories()) {
+                final List<PullHistorySnapshot.PullSnapshot> pulls = new ArrayList<>();
+                for (Collectable pull : banner.getPulls()) {
+                    pulls.add(new PullHistorySnapshot.PullSnapshot(pull.getName(),pull.getCollectableType(),pull.getRarity()));
+                }
+                banners.add(new PullHistorySnapshot.BannerSnapshot(
+                        banner.getType(),
+                        banner.getTotalPulls(),
+                        banner.getCurrentPity(),
+                        pulls,
+                        new ArrayList<>(banner.getPities())));
+            }
+
+            games.add(new PullHistorySnapshot.GameHistorySnapshot(
+                    gameState.getGameName(),
+                    gameState.getErrorMessage(),
+                    banners));
+        }
+        return new PullHistorySnapshot(pullHistoryInputs.captureInputs(), games);
+    }
+
+    private SimulateSnapshot assembleSimulate() {
+        final SimulateState state = simulateViewModel.getState();
+        return new SimulateSnapshot(
+                simulateInputs.captureInputs(),
+                state.getMean(),
+                state.getMedian(),
+                state.getQ1(),
+                state.getQ3(),
+                state.getErrorState(),
+                extractHistogram(state.getChart()));
+    }
+
+    /**
+     * Reads the bins back out of a histogram chart.
+     * @param chart the chart currently shown, may be null
+     * @return the bins, or null if there is no histogram to save
+     */
+    private HistogramSnapshot extractHistogram(JFreeChart chart) {
+        if (chart == null || !(chart.getPlot() instanceof XYPlot)) {
+            return null;
+        }
+        final XYPlot plot = (XYPlot) chart.getPlot();
+        if (!(plot.getDataset() instanceof IntervalXYDataset)) {
+            return null;
+        }
+        final IntervalXYDataset data = (IntervalXYDataset) plot.getDataset();
+        if (data.getSeriesCount() == 0) {
+            return null;
+        }
+
+        final int count = data.getItemCount(0);
+        final double[] starts = new double[count];
+        final double[] ends = new double[count];
+        final double[] frequencies = new double[count];
+        for (int i = 0; i < count; i++) {
+            starts[i] = data.getStartXValue(0, i);
+            ends[i] = data.getEndXValue(0, i);
+            frequencies[i] = data.getYValue(0, i);
+        }
+
+        final String title = chart.getTitle() == null ? "" : chart.getTitle().getText();
+        return new HistogramSnapshot(
+                title,
+                plot.getDomainAxis().getLabel(),
+                plot.getRangeAxis().getLabel(),
+                String.valueOf(data.getSeriesKey(0)),
+                starts, ends, frequencies);
+    }
+}

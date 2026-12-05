@@ -21,11 +21,31 @@ public class ConversionSnapshot {
         this.showingResult = showingResult;
     }
 
-    public String getGameName() { return gameName; }
-    public String getNumberOfPulls() { return numberOfPulls; }
-    public String getTargetCurrency() { return targetCurrency; }
-    public String getCostText() { return costText; }
-    public String getWarningMessage() { return warningMessage; }
-    public String getConversionError() { return conversionError; }
-    public boolean isShowingResult() { return showingResult; }
+    public String getGameName() {
+        return gameName;
+    }
+
+    public String getNumberOfPulls() {
+        return numberOfPulls;
+    }
+
+    public String getTargetCurrency() {
+        return targetCurrency;
+    }
+
+    public String getCostText() {
+        return costText;
+    }
+
+    public String getWarningMessage() {
+        return warningMessage;
+    }
+
+    public String getConversionError() {
+        return conversionError;
+    }
+
+    public boolean isShowingResult() {
+        return showingResult;
+    }
 }

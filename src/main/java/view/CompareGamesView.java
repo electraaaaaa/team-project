@@ -3,17 +3,20 @@ package view;
 
 import interface_adapter.compare_games.CompareGamesController;
 import interface_adapter.compare_games.CompareGamesViewModel;
+import interface_adapter.session.InputSnapshotProvider;
 
 import javax.swing.*;
 import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Swing view for comparing pity probabilities across games.
  */
 public class CompareGamesView extends JPanel
-        implements PropertyChangeListener {
+        implements PropertyChangeListener, InputSnapshotProvider {
 
     private final CompareGamesController controller;
     private final CompareGamesViewModel viewModel;
@@ -131,6 +134,44 @@ public class CompareGamesView extends JPanel
 
             result2.setText(viewModel.getGame2() + ": "
                     + viewModel.getProbability2());
+        }
+    }
+
+    @Override
+    public Map<String, String> captureInputs() {
+        final Map<String, String> inputs = new HashMap<>();
+        inputs.put("game1", (String) game1Box.getSelectedItem());
+        inputs.put("game2", (String) game2Box.getSelectedItem());
+        inputs.put("pulls", pullsField.getText());
+        inputs.put("pity1", pity1Field.getText());
+        inputs.put("pity2", pity2Field.getText());
+        inputs.put("result1", result1.getText());
+        inputs.put("result2", result2.getText());
+        return inputs;
+    }
+
+    @Override
+    public void restoreInputs(Map<String, String> inputs) {
+        if (inputs.get("game1") != null) {
+            game1Box.setSelectedItem(inputs.get("game1"));
+        }
+        if (inputs.get("game2") != null) {
+            game2Box.setSelectedItem(inputs.get("game2"));
+        }
+        if (inputs.get("pulls") != null) {
+            pullsField.setText(inputs.get("pulls"));
+        }
+        if (inputs.get("pity1") != null) {
+            pity1Field.setText(inputs.get("pity1"));
+        }
+        if (inputs.get("pity2") != null) {
+            pity2Field.setText(inputs.get("pity2"));
+        }
+        if (inputs.get("result1") != null) {
+            result1.setText(inputs.get("result1"));
+        }
+        if (inputs.get("result2") != null) {
+            result2.setText(inputs.get("result2"));
         }
     }
 }

@@ -4,14 +4,17 @@ import interface_adapter.cost_conversion.ConversionController;
 import interface_adapter.cost_conversion.ConversionState;
 import interface_adapter.cost_conversion.ConversionViewModel;
 import interface_adapter.cost_conversion.ConversionViewModelListener;
+import interface_adapter.session.InputSnapshotProvider;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
 public class ConversionView extends JPanel
-        implements ConversionViewModelListener {
+        implements ConversionViewModelListener, InputSnapshotProvider {
 
     private static final Color BACKGROUND = new Color(243, 245, 249);
     private static final Color CARD_BACKGROUND = Color.WHITE;
@@ -414,5 +417,26 @@ public class ConversionView extends JPanel
 
         revalidate();
         repaint();
+    }
+    @Override
+    public Map<String, String> captureInputs() {
+        final Map<String, String> inputs = new HashMap<>();
+        inputs.put("game", (String) gameDropdown.getSelectedItem());
+        inputs.put("pulls", pullAmountField.getText());
+        inputs.put("currency", (String) currencyDropdown.getSelectedItem());
+        return inputs;
+    }
+
+    @Override
+    public void restoreInputs(Map<String, String> inputs) {
+        if (inputs.get("game") != null) {
+            gameDropdown.setSelectedItem(inputs.get("game"));
+        }
+        if (inputs.get("pulls") != null) {
+            pullAmountField.setText(inputs.get("pulls"));
+        }
+        if (inputs.get("currency") != null) {
+            currencyDropdown.setSelectedItem(inputs.get("currency"));
+        }
     }
 }

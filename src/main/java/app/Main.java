@@ -13,6 +13,7 @@ public class Main {
                 .addPullHistoryUseCase()
                 .addSimulateView()
                 .addSimulateUseCase()
+                .addSessionPersistence()
                 .build();
 
         application.pack();

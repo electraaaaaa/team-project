@@ -12,6 +12,7 @@ import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.plaf.basic.BasicProgressBarUI;
 import java.awt.*;
+import java.awt.datatransfer.StringSelection;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
@@ -34,6 +35,12 @@ public class PullHistoryView extends JPanel
     private static final Color PRIMARY = new Color(37, 99, 235);
     private static final Color SUCCESS = new Color(22, 163, 74); // Green!
     private static final Color ERROR = new Color(220, 38, 38); // Red for error
+
+    // a field in your class, filled in once
+    private static final Map<String, String> AUTHKEY_COMMANDS = Map.of(
+            "Honkai: Star Rail", "iwr -useb stardb.gg/warp | iex",
+            "Genshin Impact", "iwr -useb stardb.gg/wish | iex"
+    );
 
     private final PullHistoryViewModel pullHistoryViewModel;
 
@@ -276,6 +283,72 @@ public class PullHistoryView extends JPanel
         title.setFont(new Font("SansSerif", Font.BOLD, 28));
         title.setForeground(TEXT_COLOR);
 
+        JButton instructionsButton = new JButton("Instructions");
+        JPanel headerPanel = new JPanel(new BorderLayout());
+        headerPanel.setOpaque(true);
+        instructionsButton.setUI(new BasicButtonUI());
+        instructionsButton.setBackground(new Color(111, 207, 188));// pastel
+        instructionsButton.setForeground(Color.WHITE);
+        instructionsButton.setFont(new Font("SansSerif", Font.BOLD, 15));
+        instructionsButton.setFocusPainted(false);
+        instructionsButton.setBorder(BorderFactory.createEmptyBorder(12, 26, 12, 26));
+        instructionsButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
+        headerPanel.setBackground(Color.WHITE);
+        headerPanel.add(title, BorderLayout.WEST);
+        headerPanel.add(instructionsButton, BorderLayout.EAST);
+
+        JPanel instructionsPanel = new JPanel();
+        instructionsPanel.setBackground(BACKGROUND);
+        instructionsPanel.setLayout(new BoxLayout(instructionsPanel, BoxLayout.Y_AXIS));
+
+        String[] lines = {
+                "How do I get my authkey link?",
+                "Step 1: Open the game and go to your pull history page.",
+                "Step 2: Open Windows Powershell.",
+                "Step 3: Copy and paste the following command:"
+        };
+
+        for (int i = 0; i < lines.length; i++) {
+            JLabel line = new JLabel(lines[i]);
+            line.setAlignmentX(Component.LEFT_ALIGNMENT);
+            if (i == 0) {
+                line.setFont(line.getFont().deriveFont(Font.BOLD));   // heading
+            }
+            instructionsPanel.add(line);
+            instructionsPanel.add(Box.createVerticalStrut(8));       // gap between lines
+        }
+        String command = AUTHKEY_COMMANDS.getOrDefault(game, "No command available for this game");
+
+        JTextField commandField = new JTextField(command);
+        commandField.setFont(new Font("SansSerif", Font.BOLD, 14));
+        commandField.setEditable(false);
+
+        instructionsPanel.add(commandField);
+
+        JButton copyButton = new JButton("Copy");
+        copyButton.addActionListener(e -> {
+            StringSelection selection = new StringSelection(command);
+            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Copied to clipboard :)"
+            );
+        });
+        JPanel commandPanel = new JPanel(new BorderLayout(5,0));
+        commandPanel.setBackground(BACKGROUND);
+        commandPanel.add(commandField, BorderLayout.CENTER);
+        commandPanel.add(copyButton, BorderLayout.EAST);
+
+        instructionsPanel.add(commandPanel);
+
+        instructionsButton.addActionListener(event -> JOptionPane.showMessageDialog(
+                null,
+                instructionsPanel,
+                "Authkey Instructions",
+                JOptionPane.INFORMATION_MESSAGE
+        ));;
+
         JLabel subtitle = new JLabel("Paste your " +game+ " link to import your pulls!" );
         subtitle.setFont(new Font("SansSerif", Font.BOLD, 16));
         subtitle.setForeground(SECONDARY_TEXT);
@@ -361,10 +434,10 @@ public class PullHistoryView extends JPanel
         JPanel header = new JPanel();
         header.setOpaque(false);
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
-        for (JComponent c : new JComponent[]{title, subtitle, fieldLabel, inputRow, statusPanel}) {
+        for (JComponent c : new JComponent[]{headerPanel, subtitle, fieldLabel, inputRow, statusPanel}) {
             c.setAlignmentX(Component.LEFT_ALIGNMENT);
         }
-        header.add(title);
+        header.add(headerPanel);
         header.add(Box.createVerticalStrut(6));
         header.add(subtitle);
         header.add(Box.createVerticalStrut(22));
@@ -390,7 +463,16 @@ public class PullHistoryView extends JPanel
         page.add(card, BorderLayout.CENTER);
 
         importButton.addActionListener(this);
-        tabbedPane.addTab(game, page);
+
+        // create a scroll pane for the whole card
+        JScrollPane scrollPane = new JScrollPane(page);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());           // no extra outline
+        scrollPane.getViewport().setBackground(BACKGROUND);
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);            // default wheel scrolling is very slow
+
+        importButton.addActionListener(this);
+        tabbedPane.addTab(game, scrollPane);
 
     }
 

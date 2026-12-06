@@ -3,9 +3,9 @@ package interface_adapter.calculate_probability;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The type Probability view model. */
+/** holds the current probability state and tells listeners when it changes. */
 public class ProbabilityViewModel {
-  /** The constant VIEW_NAME. */
+  /** name of this view in the card layout. */
   public static final String VIEW_NAME = "calculate probability";
 
   private ProbabilityState state = new ProbabilityState();
@@ -30,9 +30,9 @@ public class ProbabilityViewModel {
   }
 
   /**
-   * Add listener.
+   * adds a listener that gets told when the state changes.
    *
-   * @param listener the listener
+   * @param listener the listener to add
    */
   public void addListener(ProbabilityViewModelListener listener) {
     listeners.add(listener);

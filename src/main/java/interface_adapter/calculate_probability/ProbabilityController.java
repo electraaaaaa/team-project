@@ -3,14 +3,14 @@ package interface_adapter.calculate_probability;
 import use_case.calculate_probability.ProbabilityInputBoundary;
 import use_case.calculate_probability.ProbabilityInputData;
 
-/** The type Probability controller. */
+/** passes the player's input from the view to the interactor. */
 public class ProbabilityController {
   private final ProbabilityInputBoundary probabilityUseCaseInteractor;
 
   /**
-   * Instantiates a new Probability controller.
+   * makes the controller.
    *
-   * @param probabilityUseCaseInteractor the probability use case interactor
+   * @param probabilityUseCaseInteractor the interactor for this use case
    */
   public ProbabilityController(ProbabilityInputBoundary probabilityUseCaseInteractor) {
     this.probabilityUseCaseInteractor = probabilityUseCaseInteractor;

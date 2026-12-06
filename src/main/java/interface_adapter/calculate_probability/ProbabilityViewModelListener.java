@@ -1,7 +1,7 @@
 package interface_adapter.calculate_probability;
 
-/** The interface Probability view model listener. */
+/** ProbabilityView implements this to update the screen when the state changes. */
 public interface ProbabilityViewModelListener {
-  /** State changed. */
+  /** called when the probability state is updated. */
   void stateChanged();
 }

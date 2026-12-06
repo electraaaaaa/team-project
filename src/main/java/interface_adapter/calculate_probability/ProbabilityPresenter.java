@@ -3,14 +3,14 @@ package interface_adapter.calculate_probability;
 import use_case.calculate_probability.ProbabilityOutputBoundary;
 import use_case.calculate_probability.ProbabilityOutputData;
 
-/** The type Probability presenter. */
+/** turns the result into a percentage and updates the view model. */
 public class ProbabilityPresenter implements ProbabilityOutputBoundary {
   private final ProbabilityViewModel probabilityViewModel;
 
   /**
-   * Instantiates a new Probability presenter.
+   * makes the presenter.
    *
-   * @param probabilityViewModel the probability view model
+   * @param probabilityViewModel the view model to update
    */
   public ProbabilityPresenter(ProbabilityViewModel probabilityViewModel) {
     this.probabilityViewModel = probabilityViewModel;

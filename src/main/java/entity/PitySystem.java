@@ -1,6 +1,9 @@
 package entity;
 
-/** The type Pity system. */
+/**
+ * pity rules for one banner: the base 5-star rate, when soft pity starts, how much the rate
+ * goes up each pull after that, and the hard pity.
+ */
 public class PitySystem {
   private final float baseRate;
   private final int softPityStart;
@@ -23,7 +26,7 @@ public class PitySystem {
   }
 
   /**
-   * Gets hard pity.
+   * the pull where a 5-star is guaranteed.
    *
    * @return the hard pity
    */
@@ -49,11 +52,12 @@ public class PitySystem {
   }
 
   /**
-   * Returns the chance of getting at least one 5 star in n_pulls pulls.
+   * chance of getting at least one 5-star within the planned pulls. it's 1 - P(no 5-star in any
+   * pull), so pity resetting after a 5-star doesn't matter here.
    *
-   * @param currentPity pulls since the last 5 star
+   * @param currentPity pulls since the last 5-star
    * @param n_pulls number of planned pulls
-   * @return the probability
+   * @return the probability, from 0 to 1
    */
   public float probabilityWithin(int currentPity, int n_pulls) {
     // 1 - P(no 5 star in any pull)

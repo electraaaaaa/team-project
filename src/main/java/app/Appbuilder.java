@@ -89,8 +89,12 @@ public class Appbuilder {
 
     private final List<Game> games;
 
+
     private ProbabilityViewModel probabilityViewModel;
     private ProbabilityView probabilityView;
+
+    private CompareGamesViewModel compareViewModel;
+    private CompareGamesView compareView;
 
     private ConversionViewModel conversionViewModel;
     private ConversionView conversionView;
@@ -121,8 +125,7 @@ public class Appbuilder {
         );
 
         // Add Rebecca UC 4
-        CompareGamesViewModel compareViewModel =
-                new CompareGamesViewModel();
+        compareViewModel = new CompareGamesViewModel();
 
         CompareGamesPresenter comparePresenter =
                 new CompareGamesPresenter(compareViewModel);
@@ -134,8 +137,7 @@ public class Appbuilder {
         CompareGamesController compareController =
                 new CompareGamesController(compareInteractor);
 
-        CompareGamesView compareView =
-                new CompareGamesView(compareController, compareViewModel);
+        compareView = new CompareGamesView(compareController, compareViewModel);
 
         // Add both use cases under the Probability page.
         JTabbedPane probabilityTabs = new JTabbedPane();
@@ -242,15 +244,15 @@ public class Appbuilder {
         final SaveSessionInteractor saveInteractor =
                 new SaveSessionInteractor(sessionDataAccessObject, savePresenter);
         final SessionSnapshotAssembler assembler = new SessionSnapshotAssembler(
-                probabilityViewModel, conversionViewModel, pullHistoryViewModel, simulateViewModel,
-                probabilityView, conversionView, pullHistoryView, simulateView);
+                probabilityViewModel, conversionViewModel, pullHistoryViewModel, simulateViewModel, compareViewModel,
+                probabilityView, conversionView, pullHistoryView, simulateView, compareView);
         autoSaver = new AutoSaver(
                 new SaveSessionController(saveInteractor, assembler), AUTOSAVE_DELAY_MILLIS);
 
         // Load
         final LoadSessionOutputBoundary loadPresenter = new LoadSessionPresenter(
-                probabilityViewModel, conversionViewModel, pullHistoryViewModel, simulateViewModel,
-                probabilityView, conversionView, pullHistoryView, simulateView);
+                probabilityViewModel, conversionViewModel, pullHistoryViewModel, simulateViewModel, compareViewModel,
+                probabilityView, conversionView, pullHistoryView, simulateView, compareView);
         loadSessionController = new LoadSessionController(
                 new LoadSessionInteractor(sessionDataAccessObject, loadPresenter, collectableFactory));
         return this;
@@ -324,6 +326,7 @@ public class Appbuilder {
 
         // Register after loading so the load itself does not trigger a save.
         probabilityViewModel.addListener(() -> autoSaver.requestSave());
+        compareViewModel.addPropertyChangeListener(event -> autoSaver.requestSave());
         conversionViewModel.addListener(() -> autoSaver.requestSave());
         pullHistoryViewModel.addListener(() -> autoSaver.requestSave());
         simulateViewModel.addListener(() -> autoSaver.requestSave());

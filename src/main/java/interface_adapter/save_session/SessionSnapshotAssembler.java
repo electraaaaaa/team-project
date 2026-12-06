@@ -3,6 +3,7 @@ package interface_adapter.save_session;
 import entity.Collectable;
 import interface_adapter.calculate_probability.ProbabilityState;
 import interface_adapter.calculate_probability.ProbabilityViewModel;
+import interface_adapter.compare_games.CompareGamesViewModel;
 import interface_adapter.cost_conversion.ConversionState;
 import interface_adapter.cost_conversion.ConversionViewModel;
 import interface_adapter.pull_history.GPHState;
@@ -30,28 +31,34 @@ public class SessionSnapshotAssembler {
     private final ConversionViewModel conversionViewModel;
     private final PullHistoryViewModel pullHistoryViewModel;
     private final SimulateViewModel simulateViewModel;
+    private final CompareGamesViewModel compareGamesViewModel;
 
     private final InputSnapshotProvider probabilityInputs;
     private final InputSnapshotProvider conversionInputs;
     private final InputSnapshotProvider pullHistoryInputs;
     private final InputSnapshotProvider simulateInputs;
+    private final InputSnapshotProvider compareGamesInputs;
 
     public SessionSnapshotAssembler(ProbabilityViewModel probabilityViewModel,
                                     ConversionViewModel conversionViewModel,
                                     PullHistoryViewModel pullHistoryViewModel,
                                     SimulateViewModel simulateViewModel,
+                                    CompareGamesViewModel compareGamesViewModel,
                                     InputSnapshotProvider probabilityInputs,
                                     InputSnapshotProvider conversionInputs,
                                     InputSnapshotProvider pullHistoryInputs,
-                                    InputSnapshotProvider simulateInputs) {
+                                    InputSnapshotProvider simulateInputs,
+                                    InputSnapshotProvider compareGamesInputs) {
         this.probabilityViewModel = probabilityViewModel;
         this.conversionViewModel = conversionViewModel;
         this.pullHistoryViewModel = pullHistoryViewModel;
         this.simulateViewModel = simulateViewModel;
+        this.compareGamesViewModel = compareGamesViewModel;
         this.probabilityInputs = probabilityInputs;
         this.conversionInputs = conversionInputs;
         this.pullHistoryInputs = pullHistoryInputs;
         this.simulateInputs = simulateInputs;
+        this.compareGamesInputs = compareGamesInputs;
     }
 
     public SessionSnapshot assemble() {
@@ -59,7 +66,8 @@ public class SessionSnapshotAssembler {
                 assembleProbability(),
                 assembleConversion(),
                 assemblePullHistory(),
-                assembleSimulate());
+                assembleSimulate(),
+                assembleCompareGames());
     }
 
     private ProbabilitySnapshot assembleProbability() {
@@ -125,6 +133,14 @@ public class SessionSnapshotAssembler {
                 state.getQ3(),
                 state.getErrorState(),
                 extractHistogram(state.getChart()));
+    }
+    private CompareGamesSnapshot assembleCompareGames() {
+        return new CompareGamesSnapshot(
+                compareGamesInputs.captureInputs(),
+                compareGamesViewModel.getGame1(),
+                compareGamesViewModel.getGame2(),
+                compareGamesViewModel.getProbability1(),
+                compareGamesViewModel.getProbability2());
     }
 
     /**

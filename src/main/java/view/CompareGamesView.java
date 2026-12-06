@@ -177,11 +177,11 @@ public class CompareGamesView extends JPanel
         final Map<String, String> inputs = new HashMap<>();
         inputs.put("game1", (String) game1Box.getSelectedItem());
         inputs.put("game2", (String) game2Box.getSelectedItem());
+        inputs.put("banner1", (String) banner1Box.getSelectedItem());
+        inputs.put("banner2", (String) banner2Box.getSelectedItem());
         inputs.put("pulls", pullsField.getText());
         inputs.put("pity1", pity1Field.getText());
         inputs.put("pity2", pity2Field.getText());
-        inputs.put("result1", result1.getText());
-        inputs.put("result2", result2.getText());
         return inputs;
     }
 
@@ -193,6 +193,12 @@ public class CompareGamesView extends JPanel
         if (inputs.get("game2") != null) {
             game2Box.setSelectedItem(inputs.get("game2"));
         }
+        if (inputs.get("banner1") != null) {
+            banner1Box.setSelectedItem(inputs.get("banner1"));
+        }
+        if (inputs.get("banner2") != null) {
+            banner2Box.setSelectedItem(inputs.get("banner2"));
+        }
         if (inputs.get("pulls") != null) {
             pullsField.setText(inputs.get("pulls"));
         }
@@ -201,12 +207,6 @@ public class CompareGamesView extends JPanel
         }
         if (inputs.get("pity2") != null) {
             pity2Field.setText(inputs.get("pity2"));
-        }
-        if (inputs.get("result1") != null) {
-            result1.setText(inputs.get("result1"));
-        }
-        if (inputs.get("result2") != null) {
-            result2.setText(inputs.get("result2"));
         }
     }
 }

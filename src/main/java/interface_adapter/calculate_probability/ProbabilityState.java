@@ -1,31 +1,62 @@
 package interface_adapter.calculate_probability;
 
+/** The type Probability state. */
 public class ProbabilityState {
-    private String probabilityText = "";
-    private String guaranteeMessage = "";
-    private String errorMessage = "";
+  private String probabilityText = "";
+  private String guaranteeMessage = "";
+  private String errorMessage = "";
 
-    public String getProbabilityText() {
-        return probabilityText;
-    }
+  /**
+   * Gets probability text.
+   *
+   * @return the probability text
+   */
+  public String getProbabilityText() {
+    return probabilityText;
+  }
 
-    public void setProbabilityText(String probabilityText) {
-        this.probabilityText = probabilityText;
-    }
+  /**
+   * Sets probability text.
+   *
+   * @param probabilityText the probability text
+   */
+  public void setProbabilityText(String probabilityText) {
+    this.probabilityText = probabilityText;
+  }
 
-    public String getGuaranteeMessage() {
-        return guaranteeMessage;
-    }
+  /**
+   * Gets guarantee message.
+   *
+   * @return the guarantee message
+   */
+  public String getGuaranteeMessage() {
+    return guaranteeMessage;
+  }
 
-    public void setGuaranteeMessage(String guaranteeMessage) {
-        this.guaranteeMessage = guaranteeMessage;
-    }
+  /**
+   * Sets guarantee message.
+   *
+   * @param guaranteeMessage the guarantee message
+   */
+  public void setGuaranteeMessage(String guaranteeMessage) {
+    this.guaranteeMessage = guaranteeMessage;
+  }
 
-    public String getErrorMessage() {
-        return errorMessage;
-    }
+  /**
+   * Gets error message.
+   *
+   * @return the error message
+   */
+  public String getErrorMessage() {
+    return errorMessage;
+  }
 
-    public void setErrorMessage(String errorMessage) {
-        this.errorMessage = errorMessage;
-    }
+  /**
+   * Sets error message.
+   *
+   * @param errorMessage the error message
+   */
+  public void setErrorMessage(String errorMessage) {
+    this.errorMessage = errorMessage;
+  }
 }

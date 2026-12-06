@@ -1,5 +1,6 @@
 package entity;
 
+/** The type Pity system. */
 public class PitySystem {
   private final float baseRate;
   private final int softPityStart;
@@ -8,6 +9,7 @@ public class PitySystem {
 
   /**
    * Creates the pity rules for one banner.
+   *
    * @param baseRate the base rate of the banner for a 5 star.
    * @param softPityStart the exact number when soft pity starts
    * @param softPityIncrease the rate at which soft pity increases
@@ -20,12 +22,18 @@ public class PitySystem {
     this.hardPity = hardPity;
   }
 
+  /**
+   * Gets hard pity.
+   *
+   * @return the hard pity
+   */
   public int getHardPity() {
     return hardPity;
   }
 
   /**
    * Returns the 5 star rate for the given pull.
+   *
    * @param pullNumber pulls since the last 5 star (starts at 1)
    * @return the 5 star rate
    */
@@ -42,6 +50,7 @@ public class PitySystem {
 
   /**
    * Returns the chance of getting at least one 5 star in n_pulls pulls.
+   *
    * @param currentPity pulls since the last 5 star
    * @param n_pulls number of planned pulls
    * @return the probability

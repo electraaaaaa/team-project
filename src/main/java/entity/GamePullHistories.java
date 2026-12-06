@@ -3,27 +3,57 @@ package entity;
 import java.util.HashMap;
 import java.util.Map;
 
+/** The type Game pull histories. */
 public class GamePullHistories {
 
-    private final String game;
-    private final Map<String, PullHistory> histories;
+  private final String game;
+  private final Map<String, PullHistory> histories;
 
-    public GamePullHistories(String game, Map<String, PullHistory> histories) {
-        this.game = game;
-        this.histories = histories;
-    }
+  /**
+   * Instantiates a new Game pull histories.
+   *
+   * @param game the game
+   * @param histories the histories
+   */
+  public GamePullHistories(String game, Map<String, PullHistory> histories) {
+    this.game = game;
+    this.histories = histories;
+  }
 
-    public void addHistory(PullHistory history) {
-        histories.put(history.getType(), history);
-    }
+  /**
+   * Add history.
+   *
+   * @param history the history
+   */
+  public void addHistory(PullHistory history) {
+    histories.put(history.getType(), history);
+  }
 
-    public PullHistory getHistory(String type) {
-        return histories.get(type);
-    }
+  /**
+   * Gets history.
+   *
+   * @param type the type
+   * @return the history
+   */
+  public PullHistory getHistory(String type) {
+    return histories.get(type);
+  }
 
-    public Map<String, PullHistory> getAllHistories() {
-        return new HashMap<>(histories);
-    }
+  /**
+   * Gets all histories.
+   *
+   * @return the all histories
+   */
+  public Map<String, PullHistory> getAllHistories() {
+    return new HashMap<>(histories);
+  }
 
-    public String getGame() { return game; }
+  /**
+   * Gets game.
+   *
+   * @return the game
+   */
+  public String getGame() {
+    return game;
+  }
 }

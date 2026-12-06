@@ -1,7 +1,14 @@
 package use_case.load_session;
-import use_case.session.SessionSnapshot;
-import java.util.Optional;
 
+import java.util.Optional;
+import use_case.session.SessionSnapshot;
+
+/** The interface Load session data access interface. */
 public interface LoadSessionDataAccessInterface {
-    Optional<SessionSnapshot> load();
+  /**
+   * Load optional.
+   *
+   * @return the optional
+   */
+  Optional<SessionSnapshot> load();
 }

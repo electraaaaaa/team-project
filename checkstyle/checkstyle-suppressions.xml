@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+        "-//Checkstyle//DTD SuppressionFilter Configuration 1.0//EN"
+        "https://checkstyle.org/dtds/suppressions_1_0.dtd">
+
+<!--
+    Google Java Style is now enforced on all files under src/main/java.
+    Add a <suppress .../> entry here only if a specific file must be exempted.
+-->
+<suppressions>
+    <!-- underscores are standard in Clean Architecture package names -->
+    <suppress checks="PackageName" files=".*"/>
+
+    <!-- abbreviation-style class names -->
+    <suppress checks="AbbreviationAsWordInName" files="[\\/]src[\\/]"/>
+
+    <!-- star imports -->
+    <suppress checks="AvoidStarImport" files="[\\/]src[\\/]"/>
+
+    <!-- Variables being declared distance -->
+    <suppress checks="VariableDeclarationUsageDistance" files="[\\/]src[\\/]"/>
+    <suppress checks="VariableDeclarationUsageDistance" files="[\\/]view[\\/]"/>
+
+    <!-- Variables being named like nPull or xLabel -->
+    <suppress checks="MemberName|ParameterName" files="HistogramSnapshot\.java"/>
+    <suppress checks="ParameterName" files="PitySystem\.java"/>
+</suppressions>

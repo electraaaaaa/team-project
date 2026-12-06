@@ -3,22 +3,37 @@ package interface_adapter.simulate_pulls;
 import java.util.ArrayList;
 import java.util.List;
 
+/** The type Simulate view model. */
 public class SimulateViewModel {
-    private final List<SimulateViewModelListener> listeners = new ArrayList<>();
+  private final List<SimulateViewModelListener> listeners = new ArrayList<>();
 
-    public static final String VIEW_NAME = "Simulate Pulls";
+  /** The constant VIEW_NAME. */
+  public static final String VIEW_NAME = "Simulate Pulls";
 
-    private SimulateState State = new SimulateState();
+  private SimulateState state = new SimulateState();
 
-    public SimulateState getState(){ return State;}
+  /**
+   * Gets state.
+   *
+   * @return the state
+   */
+  public SimulateState getState() {
+    return state;
+  }
 
-    public void addListener(SimulateViewModelListener listener) {
-        listeners.add(listener);
+  /**
+   * Add listener.
+   *
+   * @param listener the listener
+   */
+  public void addListener(SimulateViewModelListener listener) {
+    listeners.add(listener);
+  }
+
+  /** Notify state changed. */
+  public void notifyStateChanged() {
+    for (SimulateViewModelListener listener : listeners) {
+      listener.stateChanged();
     }
-
-    public void notifyStateChanged() {
-        for (SimulateViewModelListener listener : listeners) {
-            listener.stateChanged();
-        }
-    }
+  }
 }

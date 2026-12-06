@@ -1,89 +1,89 @@
-
 package interface_adapter.pull_history;
-
-import use_case.pull_history.PullHistoryOutputBoundary;
-import use_case.pull_history.PullHistoryOutputData;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import use_case.pull_history.PullHistoryOutputBoundary;
+import use_case.pull_history.PullHistoryOutputData;
 
-/**
- * Presenter for the Pull History Use Case.
- */
+/** Presenter for the Pull History Use Case. */
 public class PullHistoryPresenter implements PullHistoryOutputBoundary {
 
-    private final PullHistoryViewModel viewModel;
+  private final PullHistoryViewModel viewModel;
 
-    public PullHistoryPresenter(PullHistoryViewModel viewModel) {
-        this.viewModel = viewModel;
+  /**
+   * Instantiates a new Pull history presenter.
+   *
+   * @param viewModel the view model
+   */
+  public PullHistoryPresenter(PullHistoryViewModel viewModel) {
+    this.viewModel = viewModel;
+  }
+
+  @Override
+  public void prepareSuccessView(PullHistoryOutputData outputData) {
+
+    List<Map<String, Object>> gameHistories = outputData.getGamePullHistories();
+
+    GPHState gameState = new GPHState();
+
+    gameState.setGameName(outputData.getGame());
+
+    List<PHState> pullHistoryStates = new ArrayList<>();
+
+    for (Map<String, Object> history : gameHistories) {
+
+      PHState pullHistoryState = new PHState();
+
+      pullHistoryState.setType(history.get("type").toString());
+      pullHistoryState.setTotalPulls(history.get("totalPulls").toString());
+      pullHistoryState.setCurrentPity(history.get("currentPity").toString());
+
+      pullHistoryState.setPulls((List<Map<String, Object>>) history.get("pulls"));
+      pullHistoryState.setPities((List<Integer>) history.get("pities"));
+      pullHistoryStates.add(pullHistoryState);
     }
 
-    @Override
-    public void prepareSuccessView(PullHistoryOutputData outputData) {
+    gameState.setPullHistories(pullHistoryStates);
 
-        List<Map<String, Object>> gameHistories =
-                outputData.getGamePullHistories();
+    // Clear any previous error for this game.
+    gameState.setErrorMessage("");
 
-        GPHState gameState = new GPHState();
+    viewModel.updateGameState(gameState);
+    viewModel.fireStateChanged();
+  }
 
-        gameState.setGameName(outputData.getGame());
+  @Override
+  public void prepareFailView(String game, String errorMessage) {
 
-        List<PHState> pullHistoryStates = new ArrayList<>();
+    GPHState gameState = findGameState(game);
 
-        for (Map<String, Object> history : gameHistories) {
-
-            PHState pullHistoryState = new PHState();
-
-            pullHistoryState.setType(history.get("type").toString());
-            pullHistoryState.setTotalPulls(history.get("totalPulls").toString());
-            pullHistoryState.setCurrentPity(history.get("currentPity").toString());
-
-            pullHistoryState.setPulls((List<Map<String, Object>>) history.get("pulls"));
-            pullHistoryState.setPities((List<Integer>) history.get("pities"));
-            pullHistoryStates.add(pullHistoryState);
-        }
-
-        gameState.setPullHistories(pullHistoryStates);
-
-        // Clear any previous error for this game.
-        gameState.setErrorMessage("");
-
-        viewModel.updateGameState(gameState);
-        viewModel.fireStateChanged();
+    if (gameState == null) {
+      gameState = new GPHState();
+      gameState.setGameName(game);
     }
 
-    @Override
-    public void prepareFailView(String game, String errorMessage) {
+    // Preserve existing pull histories and update only the error.
+    gameState.setErrorMessage(errorMessage);
 
-        GPHState gameState = findGameState(game);
+    viewModel.updateGameState(gameState);
+    viewModel.fireStateChanged();
+  }
 
-        if (gameState == null) {
-            gameState = new GPHState();
-            gameState.setGameName(game);
-        }
+  /**
+   * Finds the existing state for a game.
+   *
+   * @param game the game to find
+   * @return the existing state, or null if none exists
+   */
+  private GPHState findGameState(String game) {
 
-        // Preserve existing pull histories and update only the error.
-        gameState.setErrorMessage(errorMessage);
-
-        viewModel.updateGameState(gameState);
-        viewModel.fireStateChanged();
+    for (GPHState state : viewModel.getStates()) {
+      if (state.getGameName().equals(game)) {
+        return state;
+      }
     }
 
-    /**
-     * Finds the existing state for a game.
-     *
-     * @param game the game to find
-     * @return the existing state, or null if none exists
-     */
-    private GPHState findGameState(String game) {
-
-        for (GPHState state : viewModel.getStates()) {
-            if (state.getGameName().equals(game)) {
-                return state;
-            }
-        }
-
-        return null;
-    }
+    return null;
+  }
 }

@@ -2,17 +2,15 @@ package use_case.pull_history;
 
 import entity.GamePullHistories;
 
-/**
- * DAO interface for the Pull History Use Case.
- */
+/** DAO interface for the Pull History Use Case. */
 public interface PullHistoryDataAccessInterface {
 
-    /**
-     * Retrieves the pull histories for the given game.
-     *
-     * @param game the game whose pull histories are being retrieved
-     * @param pullHistoryUrl the user's pull History URL
-     * @return the retrieved pull histories
-     */
-    GamePullHistories getGamePullHistory(String game, String pullHistoryUrl);
+  /**
+   * Retrieves the pull histories for the given game.
+   *
+   * @param game the game whose pull histories are being retrieved
+   * @param pullHistoryUrl the user's pull History URL
+   * @return the retrieved pull histories
+   */
+  GamePullHistories getGamePullHistory(String game, String pullHistoryUrl);
 }

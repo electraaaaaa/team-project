@@ -1,5 +1,7 @@
 package interface_adapter.calculate_probability;
 
+/** The interface Probability view model listener. */
 public interface ProbabilityViewModelListener {
-    void stateChanged();
+  /** State changed. */
+  void stateChanged();
 }

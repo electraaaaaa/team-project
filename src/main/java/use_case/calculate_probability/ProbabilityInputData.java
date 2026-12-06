@@ -1,7 +1,9 @@
 package use_case.calculate_probability;
 
-/** The type Probability input data. */
-// pity and pulls are strings so the interactor can check them
+/**
+ * input for calculating pull probability. pity and pulls stay as the strings the player typed so
+ * the interactor can check them (3a).
+ */
 public class ProbabilityInputData {
   private final String gameName;
   private final String bannerType;
@@ -9,12 +11,12 @@ public class ProbabilityInputData {
   private final String plannedPulls;
 
   /**
-   * Instantiates a new Probability input data.
+   * makes the input for one calculation.
    *
-   * @param gameName the game name
-   * @param bannerType the banner type
-   * @param currentPity the current pity
-   * @param plannedPulls the planned pulls
+   * @param gameName the selected game
+   * @param bannerType character, weapon, or standard
+   * @param currentPity pulls since the last 5-star, as typed
+   * @param plannedPulls how many pulls the player plans to make, as typed
    */
   public ProbabilityInputData(
       String gameName, String bannerType, String currentPity, String plannedPulls) {

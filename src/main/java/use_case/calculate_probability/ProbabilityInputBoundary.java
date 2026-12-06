@@ -1,6 +1,6 @@
 package use_case.calculate_probability;
 
-/** The interface Probability input boundary. */
+/** input boundary for calculating pull probability. */
 public interface ProbabilityInputBoundary {
   /**
    * Executes the calculate probability use case.

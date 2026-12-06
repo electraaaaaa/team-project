@@ -1,6 +1,6 @@
 package interface_adapter.calculate_probability;
 
-/** The type Probability state. */
+/** what the probability view shows: the probability, the guarantee message, and any error. */
 public class ProbabilityState {
   private String probabilityText = "";
   private String guaranteeMessage = "";

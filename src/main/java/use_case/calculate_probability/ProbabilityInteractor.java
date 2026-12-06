@@ -2,16 +2,19 @@ package use_case.calculate_probability;
 
 import entity.PitySystem;
 
-/** The type Probability interactor. */
+/**
+ * interactor for calculating pull probability. checks the input (3a), shows a guaranteed 5-star if
+ * the pulls reach hard pity (4a), and otherwise calculates the chance with the banner's PitySystem.
+ */
 public class ProbabilityInteractor implements ProbabilityInputBoundary {
   private final ProbabilityPityDataAccessInterface pityDataAccessObject;
   private final ProbabilityOutputBoundary probabilityPresenter;
 
   /**
-   * Instantiates a new Probability interactor.
+   * makes the interactor.
    *
-   * @param pityDataAccessObject the pity data access object
-   * @param probabilityPresenter the probability presenter
+   * @param pityDataAccessObject gives the pity rules for each game and banner
+   * @param probabilityPresenter shows the result or the error
    */
   public ProbabilityInteractor(
       ProbabilityPityDataAccessInterface pityDataAccessObject,
@@ -71,10 +74,10 @@ public class ProbabilityInteractor implements ProbabilityInputBoundary {
   }
 
   /**
-   * Parses a whole number.
+   * parses the text as a whole number.
    *
-   * @param text the text to be parsed
-   * @return the integer in the text.
+   * @param text what the player typed
+   * @return the number, or null if it's not a whole number
    */
   private static Integer parseWholeNumber(String text) {
     try {

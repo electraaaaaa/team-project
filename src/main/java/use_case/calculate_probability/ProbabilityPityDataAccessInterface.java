@@ -2,7 +2,7 @@ package use_case.calculate_probability;
 
 import entity.PitySystem;
 
-/** The interface Probability pity data access interface. */
+/** gives the pity rules for each game and banner type. */
 public interface ProbabilityPityDataAccessInterface {
 
   /**

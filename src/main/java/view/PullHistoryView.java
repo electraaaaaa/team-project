@@ -21,64 +21,66 @@ import javax.swing.table.DefaultTableModel;
 
 /** The View for the Pull History Use Case. */
 public class PullHistoryView extends JPanel
-    implements ActionListener, PullHistoryViewModelListener, InputSnapshotProvider {
+        implements ActionListener, PullHistoryViewModelListener, InputSnapshotProvider {
 
-  private static final int COST_PER_PULL = 160;
+    private static final int COST_PER_PULL = 160;
 
-  private static final Color BACKGROUND = new Color(243, 245, 249);
-  private static final Color BORDER = new Color(226, 232, 240);
-  private static final Color TEXT_COLOR = new Color(30, 41, 59);
-  private static final Color SECONDARY_TEXT = new Color(100, 116, 139);
-  private static final Color PRIMARY = new Color(37, 99, 235);
-  private static final Color SUCCESS = new Color(22, 163, 74); // Green!
-  private static final Color ERROR = new Color(220, 38, 38); // Red for error
+    private static final Color BACKGROUND = new Color(243, 245, 249);
+    private static final Color BORDER = new Color(226, 232, 240);
+    private static final Color TEXT_COLOR = new Color(30, 41, 59);
+    private static final Color SECONDARY_TEXT = new Color(100, 116, 139);
+    private static final Color PRIMARY = new Color(37, 99, 235);
+    private static final Color SUCCESS = new Color(22, 163, 74); // Green!
+    private static final Color ERROR = new Color(220, 38, 38); // Red for error
 
-  // a field in your class, filled in once
-  private static final Map<String, String> AUTHKEY_COMMANDS =
-      Map.of(
-          "Honkai: Star Rail", "iwr -useb stardb.gg/warp | iex",
-          "Genshin Impact", "iwr -useb stardb.gg/wish | iex");
+    // a field in your class, filled in once
+    private static final Map<String, String> AUTHKEY_COMMANDS = Map.of(
+            "Honkai: Star Rail", "iwr -useb stardb.gg/warp | iex",
+            "Genshin Impact", "iwr -useb stardb.gg/wish | iex"
+    );
 
-  private final PullHistoryViewModel pullHistoryViewModel;
+    private final PullHistoryViewModel pullHistoryViewModel;
 
-  private final CardLayout cardLayout = new CardLayout();
+    private final CardLayout cardLayout = new CardLayout();
 
-  private PullHistoryController pullHistoryController = null;
+    private PullHistoryController pullHistoryController = null;
 
-  private final JTabbedPane tabbedPane = new JTabbedPane();
 
-  // one for each game
-  private final Map<String, JTextField> urlFields = new HashMap<>();
-  private final Map<String, JLabel> statusLabels =
-      new HashMap<>(); // for the status of importing pulls
-  private final List<String> games = new ArrayList<>();
-  private final Map<String, JButton> importButtons = new HashMap<>();
-  private final Map<String, JTabbedPane> bannerTabs = new HashMap<>();
-  private final Map<String, JLabel> imageLabels = new HashMap<>();
-  private final Map<String, JProgressBar> loadingBars = new HashMap<>();
+    private final JTabbedPane tabbedPane = new JTabbedPane();
 
-  // one for each banner
-  private final Map<String, JLabel> totalPullsLabels = new HashMap<>();
-  private final Map<String, JLabel> currencyLabels = new HashMap<>();
-  private final Map<String, JLabel> pityLabels = new HashMap<>();
-  private final Map<String, DefaultTableModel> tableModels = new HashMap<>();
-  private final ImageIcon loadingIcon = loadIcon("loading.png");
-  private final ImageIcon successIcon = loadIcon("success.png");
-  private final ImageIcon errorIcon = loadIcon("fail.png");
+    // one for each game
+    private final Map<String, JTextField> urlFields = new HashMap<>();
+    private final Map<String, JLabel> statusLabels = new HashMap<>(); // for the status of importing pulls
+    private final List<String> games = new ArrayList<>();
+    private final Map<String, JButton> importButtons = new HashMap<>();
+    private final Map<String, JTabbedPane> bannerTabs = new HashMap<>();
+    private final Map<String, JLabel> imageLabels = new HashMap<>();
+    private final Map<String, JProgressBar> loadingBars = new HashMap<>();
 
-  /**
-   * Instantiates a new Pull history view.
-   *
-   * @param games the games
-   * @param pullHistoryViewModel the pull history view model
-   */
-  public PullHistoryView(List<String> games, PullHistoryViewModel pullHistoryViewModel) {
+    // one for each banner
+    private final Map<String, JLabel> totalPullsLabels = new HashMap<>();
+    private final Map<String, JLabel> currencyLabels = new HashMap<>();
+    private final Map<String, JLabel> pityLabels = new HashMap<>();
+    private final Map<String, DefaultTableModel> tableModels = new HashMap<>();
+    private final ImageIcon loadingIcon = loadIcon("loading.png");
+    private final ImageIcon successIcon = loadIcon("success.png");
+    private final ImageIcon errorIcon = loadIcon("fail.png");
 
-    this.pullHistoryViewModel = pullHistoryViewModel;
-    pullHistoryViewModel.addListener(this);
+    public PullHistoryView(
+            List<String> games,
+            PullHistoryViewModel pullHistoryViewModel) {
 
-    for (String game : games) {
-      createGameTab(game);
+        this.pullHistoryViewModel = pullHistoryViewModel;
+        pullHistoryViewModel.addListener(this);
+
+        for (String game : games) {
+            createGameTab(game);
+        }
+
+        this.setLayout(new BorderLayout());
+        this.setBackground(BACKGROUND);
+        tabbedPane.setFont(new Font("SansSerif", Font.BOLD, 15)); // make the font nicer for the tabs
+        this.add(tabbedPane, BorderLayout.CENTER);
     }
 
     this.setLayout(new BorderLayout());
@@ -135,40 +137,207 @@ public class PullHistoryView extends JPanel
       SwingUtilities.invokeLater(this::stateChanged);
       return;
     }
-    // Retrieve the states of all games.
-    for (GPHState gameState : pullHistoryViewModel.getStates()) {
 
-      String gameName = gameState.getGameName();
+    private void createGameTab(String game) {
 
-      // Find the corresponding history display.
-      JTabbedPane tabsForGame = bannerTabs.get(gameName);
-      JLabel status = statusLabels.get(gameName);
-      JLabel picture = imageLabels.get(gameName);
+        games.add(game);
+        // Create the components.
 
-      if (tabsForGame == null || status == null) {
-        continue;
-      }
+        // set the title, subtitle and label
+        JLabel title = new JLabel("Pull History");
+        title.setFont(new Font("SansSerif", Font.BOLD, 28));
+        title.setForeground(TEXT_COLOR);
 
-      // Display text in red for errors, green for success, empty if nothing's happened.
-      if (!gameState.getErrorMessage().isEmpty()) {
-        status.setForeground(ERROR);
-        status.setText("Error: " + gameState.getErrorMessage());
-        picture.setIcon(errorIcon);
-      } else if (!gameState.getPullHistories().isEmpty()) {
-        status.setForeground(SUCCESS);
-        status.setText("Pull data successfully loaded!");
-        picture.setIcon(successIcon);
-      } else {
-        status.setText(""); // set to nothing
-      }
+        JButton instructionsButton = new JButton("Instructions");
+        JPanel headerPanel = new JPanel(new BorderLayout());
+        headerPanel.setOpaque(true);
+        instructionsButton.setUI(new BasicButtonUI());
+        instructionsButton.setBackground(new Color(111, 207, 188));// pastel
+        instructionsButton.setForeground(Color.WHITE);
+        instructionsButton.setFont(new Font("SansSerif", Font.BOLD, 15));
+        instructionsButton.setFocusPainted(false);
+        instructionsButton.setBorder(BorderFactory.createEmptyBorder(12, 26, 12, 26));
+        instructionsButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-      // create one tab per banner type
-      for (PHState bannerType : gameState.getPullHistories()) {
-        String key = key(gameName, bannerType.getType());
+        headerPanel.setBackground(Color.WHITE);
+        headerPanel.add(title, BorderLayout.WEST);
+        headerPanel.add(instructionsButton, BorderLayout.EAST);
 
-        if (!tableModels.containsKey(key)) {
-          tabsForGame.addTab(bannerType.getType(), createBannerPanel(key));
+        JPanel instructionsPanel = new JPanel();
+        instructionsPanel.setBackground(BACKGROUND);
+        instructionsPanel.setLayout(new BoxLayout(instructionsPanel, BoxLayout.Y_AXIS));
+
+        String[] lines = {
+                "How do I get my authkey link?",
+                "Step 1: Open the game and go to your pull history page.",
+                "Step 2: Open Windows Powershell.",
+                "Step 3: Copy and paste the following command:"
+        };
+
+        for (int i = 0; i < lines.length; i++) {
+            JLabel line = new JLabel(lines[i]);
+            line.setAlignmentX(Component.LEFT_ALIGNMENT);
+            if (i == 0) {
+                line.setFont(line.getFont().deriveFont(Font.BOLD));   // heading
+            }
+            instructionsPanel.add(line);
+            instructionsPanel.add(Box.createVerticalStrut(8));       // gap between lines
         }
+        String command = AUTHKEY_COMMANDS.getOrDefault(game, "No command available for this game");
+
+        JTextField commandField = new JTextField(command);
+        commandField.setFont(new Font("SansSerif", Font.BOLD, 14));
+        commandField.setEditable(false);
+
+        instructionsPanel.add(commandField);
+
+        JButton copyButton = new JButton("Copy");
+        copyButton.addActionListener(e -> {
+            StringSelection selection = new StringSelection(command);
+            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Copied to clipboard :)"
+            );
+        });
+        JPanel commandPanel = new JPanel(new BorderLayout(5,0));
+        commandPanel.setBackground(BACKGROUND);
+        commandPanel.add(commandField, BorderLayout.CENTER);
+        commandPanel.add(copyButton, BorderLayout.EAST);
+
+        instructionsPanel.add(commandPanel);
+
+        instructionsButton.addActionListener(event -> JOptionPane.showMessageDialog(
+                null,
+                instructionsPanel,
+                "Authkey Instructions",
+                JOptionPane.INFORMATION_MESSAGE
+        ));;
+
+        JLabel subtitle = new JLabel("Paste your " +game+ " link to import your pulls!" );
+        subtitle.setFont(new Font("SansSerif", Font.BOLD, 16));
+        subtitle.setForeground(SECONDARY_TEXT);
+
+        JLabel fieldLabel = new JLabel("Please paste the link");
+        fieldLabel.setFont(new Font("SansSerif", Font.BOLD, 15));
+        fieldLabel.setForeground(TEXT_COLOR);
+
+        // Link box
+        JTextField urlField = new JTextField();
+        urlField.setFont(new Font("SansSerif", Font.PLAIN, 15));
+        urlField.setBorder(BorderFactory.createCompoundBorder(
+          BorderFactory.createLineBorder(new Color(148, 163, 184)),
+          BorderFactory.createEmptyBorder(8, 10, 8, 10)));
+        final JTextArea historyArea = new JTextArea(15, 40);
+        historyArea.setEditable(false);
+
+        // Blue Import button (BasicButtonUI removes the default gradient)
+        JButton importButton = new JButton("Import");
+        importButton.setUI(new BasicButtonUI());
+        importButton.setOpaque(true);
+        importButton.setBackground(PRIMARY);
+        importButton.setForeground(Color.WHITE);
+        importButton.setFont(new Font("SansSerif", Font.BOLD, 15));
+        importButton.setFocusPainted(false);
+        importButton.setBorder(BorderFactory.createEmptyBorder(12, 26, 12, 26));
+        importButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
+        // Status message under the link box
+        JLabel status = new JLabel(" ");
+        status.setFont(new Font("SansSerif", Font.BOLD, 14));
+
+        // create picture label
+        JLabel picture = new JLabel();
+        imageLabels.put(game, picture);
+
+        picture.setHorizontalAlignment(SwingConstants.CENTER);
+        status.setHorizontalAlignment(SwingConstants.CENTER);
+
+        // The loading bar (hidden until an import starts)
+        JProgressBar loadingBar = new JProgressBar();
+        loadingBar.setUI(new BasicProgressBarUI());
+        loadingBar.setBorderPainted(false);
+        loadingBar.setForeground(new Color(147, 197, 253));
+        loadingBar.setBackground(new Color(238, 242, 247));
+        loadingBar.setPreferredSize(new Dimension(320, 10));
+        loadingBar.setVisible(false);
+        loadingBars.put(game, loadingBar);
+
+        JPanel barHolder = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        barHolder.setOpaque(false);
+        barHolder.add(loadingBar);
+
+        JPanel textAndBar = new JPanel(new BorderLayout(0, 8));
+        textAndBar.setOpaque(false);
+        textAndBar.add(status, BorderLayout.NORTH);
+        textAndBar.add(barHolder, BorderLayout.SOUTH);
+
+        // status has it's own panel :D
+        JPanel statusPanel = new JPanel(new BorderLayout(0, 4));
+        statusPanel.setOpaque(false);
+        statusPanel.add(textAndBar, BorderLayout.NORTH);
+        statusPanel.add(picture, BorderLayout.SOUTH);
+
+        // Banner tabs (filled in later by stateChanged)
+        JTabbedPane tabsForGame = new JTabbedPane();
+        tabsForGame.setFont(new Font("SansSerif", Font.BOLD, 14));
+
+        // Store the components for later access.
+        urlFields.put(game, urlField);
+        statusLabels.put(game, status);
+        bannerTabs.put(game, tabsForGame);
+        importButtons.put(game, importButton);
+
+        // Link box and button side by side
+        JPanel inputRow = new JPanel(new BorderLayout(10, 0));
+        inputRow.setOpaque(false);
+        inputRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
+        inputRow.add(urlField, BorderLayout.CENTER);
+        inputRow.add(importButton, BorderLayout.EAST);
+
+        // Stack everything on top
+        JPanel header = new JPanel();
+        header.setOpaque(false);
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        for (JComponent c : new JComponent[]{headerPanel, subtitle, fieldLabel, inputRow, statusPanel}) {
+            c.setAlignmentX(Component.LEFT_ALIGNMENT);
+        }
+        header.add(headerPanel);
+        header.add(Box.createVerticalStrut(6));
+        header.add(subtitle);
+        header.add(Box.createVerticalStrut(22));
+        header.add(fieldLabel);
+        header.add(Box.createVerticalStrut(8));
+        header.add(inputRow);
+        header.add(Box.createVerticalStrut(12));
+        header.add(statusPanel);
+
+        // white card with a thin border and padding
+        JPanel card = new JPanel(new BorderLayout(0, 14));
+        card.setBackground(Color.WHITE);
+        card.setBorder(BorderFactory.createCompoundBorder(
+          BorderFactory.createLineBorder(BORDER),
+          BorderFactory.createEmptyBorder(32, 32, 32, 32)));
+        card.add(header, BorderLayout.NORTH);
+        card.add(tabsForGame, BorderLayout.CENTER);
+
+        // Gray page that holds the card
+        JPanel page = new JPanel(new BorderLayout());
+        page.setBackground(BACKGROUND);
+        page.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
+        page.add(card, BorderLayout.CENTER);
+
+        importButton.addActionListener(this);
+
+        // create a scroll pane for the whole card
+        JScrollPane scrollPane = new JScrollPane(page);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());           // no extra outline
+        scrollPane.getViewport().setBackground(BACKGROUND);
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);            // default wheel scrolling is very slow
+
+        importButton.addActionListener(this);
+        tabbedPane.addTab(game, scrollPane);
 
         fillBanner(key, bannerType);
       }

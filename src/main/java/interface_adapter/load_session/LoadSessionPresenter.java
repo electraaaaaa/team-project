@@ -3,6 +3,7 @@ package interface_adapter.load_session;
 import entity.Collectable;
 import interface_adapter.calculate_probability.ProbabilityState;
 import interface_adapter.calculate_probability.ProbabilityViewModel;
+import interface_adapter.compare_games.CompareGamesViewModel;
 import interface_adapter.cost_conversion.ConversionState;
 import interface_adapter.cost_conversion.ConversionViewModel;
 import interface_adapter.pull_history.GPHState;
@@ -34,28 +35,34 @@ public class LoadSessionPresenter implements LoadSessionOutputBoundary {
     private final ConversionViewModel conversionViewModel;
     private final PullHistoryViewModel pullHistoryViewModel;
     private final SimulateViewModel simulateViewModel;
+    private final CompareGamesViewModel compareGamesViewModel;
 
     private final InputSnapshotProvider probabilityInputs;
     private final InputSnapshotProvider conversionInputs;
     private final InputSnapshotProvider pullHistoryInputs;
     private final InputSnapshotProvider simulateInputs;
+    private final InputSnapshotProvider compareGamesInputs;
 
     public LoadSessionPresenter(ProbabilityViewModel probabilityViewModel,
                                 ConversionViewModel conversionViewModel,
                                 PullHistoryViewModel pullHistoryViewModel,
                                 SimulateViewModel simulateViewModel,
+                                CompareGamesViewModel compareGamesViewModel,
                                 InputSnapshotProvider probabilityInputs,
                                 InputSnapshotProvider conversionInputs,
                                 InputSnapshotProvider pullHistoryInputs,
-                                InputSnapshotProvider simulateInputs) {
+                                InputSnapshotProvider simulateInputs,
+                                InputSnapshotProvider compareGamesInputs) {
         this.probabilityViewModel = probabilityViewModel;
         this.conversionViewModel = conversionViewModel;
         this.pullHistoryViewModel = pullHistoryViewModel;
         this.simulateViewModel = simulateViewModel;
+        this.compareGamesViewModel = compareGamesViewModel;
         this.probabilityInputs = probabilityInputs;
         this.conversionInputs = conversionInputs;
         this.pullHistoryInputs = pullHistoryInputs;
         this.simulateInputs = simulateInputs;
+        this.compareGamesInputs = compareGamesInputs;
     }
 
     @Override
@@ -66,6 +73,7 @@ public class LoadSessionPresenter implements LoadSessionOutputBoundary {
         loadSafely("conversion", () -> loadConversion(snapshot.getConversion()));
         loadSafely("pull history", () -> loadPullHistory(snapshot.getPullHistory(), outputData));
         loadSafely("simulate", () -> loadSimulate(snapshot.getSimulate()));
+        loadSafely("compare games", () -> loadCompareGames(snapshot.getCompareGames()));
     }
 
     @Override
@@ -147,6 +155,22 @@ public class LoadSessionPresenter implements LoadSessionOutputBoundary {
             }
         }
         pullHistoryViewModel.fireStateChanged();
+    }
+
+    private void loadCompareGames(CompareGamesSnapshot saved) {
+        if (saved == null) {
+            return;
+        }
+        if (saved.getInputs() != null) {
+            compareGamesInputs.restoreInputs(saved.getInputs());
+        }
+        // Only restore results if a comparison had actually been run.
+        if (saved.getGame1() != null && saved.getGame2() != null
+                && saved.getProbability1() != null && saved.getProbability2() != null) {
+            compareGamesViewModel.setResults(
+                    saved.getGame1(), saved.getGame2(),
+                    saved.getProbability1(), saved.getProbability2());
+        }
     }
 
     private PHState toBannerState(PullHistorySnapshot.BannerSnapshot saved, List<Collectable> builtPulls) {

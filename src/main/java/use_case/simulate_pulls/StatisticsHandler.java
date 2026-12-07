@@ -1,10 +1,16 @@
 package use_case.simulate_pulls;
 
+import org.jfree.chart.ChartFactory;
+import org.jfree.chart.JFreeChart;
+import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.data.statistics.HistogramDataset;
+import org.jfree.data.statistics.HistogramType;
+
 import java.util.Arrays;
+import java.util.SplittableRandom;
 
 /** A statistics handler to find the quartiles of the data. */
 public class StatisticsHandler {
-
   /**
    * Find quartiles double [ ].
    *

@@ -229,9 +229,8 @@ public class Appbuilder {
   /** Adds the Simulate Pull Use Case to the App. @return the appbuilder */
   public Appbuilder addSimulateUseCase() {
     SimulateOutputBoundary simulatePresenter = new SimulatePresenter(simulateViewModel);
-    StatisticsHandler statisticsHandler = new StatisticsHandler();
     SimulateInputBoundary simulateInteractor =
-        new SimulateInteractor(simulatePresenter, statisticsHandler);
+        new SimulateInteractor(simulatePresenter);
     SimulateController simulateController = new SimulateController(simulateInteractor);
 
     simulateView.setSimulateController(simulateController);

@@ -40,7 +40,7 @@ Our system is designed to help players analyze and better understand their gacha
 As a user, I want to enter my current pity and the number of pulls I plan to make, so that I can see my chance of getting a 5-star.
 
 ### User Story 2 Pull Simulation
-As a user, I want to simulate thousands of pull sessions from my current state (default = 0 pulls) , so that I can see the distribution of outcomes.
+As a user, I want to simulate thousands of pull sessions, so that I can see the distribution of outcomes.
 
 ### User Story 3
 As a user, I want to see the estimated cost of a given number of pulls in my chosen currency, so that I understand the real spending involved.
@@ -84,7 +84,7 @@ As a user, I want to be able to enter my pull history easily from a link so that
 **Primary actor:** Player
 
 **Preconditions:**
-- Pity rules are valid and available for each supported game.
+- Pity rules are valid and available.
 
 **Trigger:** The player chooses to simulate a number of pulls for a selected game or for specific drop percentages and pity
 

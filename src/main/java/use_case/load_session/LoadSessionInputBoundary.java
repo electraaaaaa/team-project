@@ -1,5 +1,7 @@
 package use_case.load_session;
 
+/** The interface Load session input boundary. */
 public interface LoadSessionInputBoundary {
-    void execute();
+  /** Execute. */
+  void execute();
 }

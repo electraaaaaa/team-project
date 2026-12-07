@@ -4,46 +4,103 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * State for the pull history of one banner type.
- */
+/** State for the pull history of one banner type. */
 public class PHState {
 
-    private String type = "";
-    private String totalPulls = "";
-    private String currentPity = "";
+  private String type = "";
+  private String totalPulls = "";
+  private String currentPity = "";
 
-    private List<Map<String, Object>> pulls = new ArrayList<>();
-    private List<Integer> pities = new ArrayList<>();
+  private List<Map<String, Object>> pulls = new ArrayList<>();
+  private List<Integer> pities = new ArrayList<>();
 
-    public List<Integer> getPities() { return pities; }
-    public void setPities(List<Integer> pities) { this.pities = pities; }
+  /**
+   * Gets pities.
+   *
+   * @return the pities
+   */
+  public List<Integer> getPities() {
+    return pities;
+  }
 
-    public List<Map<String, Object>> getPulls() {return pulls;}
+  /**
+   * Sets pities.
+   *
+   * @param pities the pities
+   */
+  public void setPities(List<Integer> pities) {
+    this.pities = pities;
+  }
 
-    public void setPulls(List<Map<String, Object>> pulls) {this.pulls = pulls;}
+  /**
+   * Gets pulls.
+   *
+   * @return the pulls
+   */
+  public List<Map<String, Object>> getPulls() {
+    return pulls;
+  }
 
-    public String getType() {
-        return type;
-    }
+  /**
+   * Sets pulls.
+   *
+   * @param pulls the pulls
+   */
+  public void setPulls(List<Map<String, Object>> pulls) {
+    this.pulls = pulls;
+  }
 
-    public void setType(String type) {
-        this.type = type;
-    }
+  /**
+   * Gets type.
+   *
+   * @return the type
+   */
+  public String getType() {
+    return type;
+  }
 
-    public String getTotalPulls() {
-        return totalPulls;
-    }
+  /**
+   * Sets type.
+   *
+   * @param type the type
+   */
+  public void setType(String type) {
+    this.type = type;
+  }
 
-    public void setTotalPulls(String totalPulls) {
-        this.totalPulls = totalPulls;
-    }
+  /**
+   * Gets total pulls.
+   *
+   * @return the total pulls
+   */
+  public String getTotalPulls() {
+    return totalPulls;
+  }
 
-    public String getCurrentPity() {
-        return currentPity;
-    }
+  /**
+   * Sets total pulls.
+   *
+   * @param totalPulls the total pulls
+   */
+  public void setTotalPulls(String totalPulls) {
+    this.totalPulls = totalPulls;
+  }
 
-    public void setCurrentPity(String currentPity) {
-        this.currentPity = currentPity;
-    }
+  /**
+   * Gets current pity.
+   *
+   * @return the current pity
+   */
+  public String getCurrentPity() {
+    return currentPity;
+  }
+
+  /**
+   * Sets current pity.
+   *
+   * @param currentPity the current pity
+   */
+  public void setCurrentPity(String currentPity) {
+    this.currentPity = currentPity;
+  }
 }

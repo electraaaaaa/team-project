@@ -40,7 +40,7 @@ Our system is designed to help players analyze and better understand their gacha
 As a user, I want to enter my current pity and the number of pulls I plan to make, so that I can see my chance of getting a 5-star.
 
 ### User Story 2 Pull Simulation
-As a user, I want to simulate thousands of pull sessions from my current state (default = 0 pulls) , so that I can see the distribution of outcomes.
+As a user, I want to simulate thousands of pull sessions, so that I can see the distribution of outcomes.
 
 ### User Story 3
 As a user, I want to see the estimated cost of a given number of pulls in my chosen currency, so that I understand the real spending involved.
@@ -84,9 +84,9 @@ As a user, I want to be able to enter my pull history easily from a link so that
 **Primary actor:** Player
 
 **Preconditions:**
-- Pity rules are valid and available for each supported game.
+- Pity rules are valid and available.
 
-**Trigger:** The player chooses to simulate a number pulls for a selected game or for specific drop percentages and pity
+**Trigger:** The player chooses to simulate a number of pulls for a selected game or for specific drop percentages and pity
 
 **Main success scenario:**
 1. Player specifies either (Game) or (drop percentages and # for pity)
@@ -176,6 +176,26 @@ As a user, I want to be able to enter my pull history easily from a link so that
 User is able to see their current pulls (up to 6 months ago)
 ---
 
+### Use Case 6 : Automatically Save all changes so the System keeps information past the program closing.
+**Primary actor:** Player
+
+**Precondition:** None
+
+**Trigger:** The player does any action which visually changes the field or view.
+
+**Main success scenario:**
+1. The user triggers a change in the view through another use case.
+2. The system saves change in the view
+3. Once the user closes the program, the system saves any changes to the view to a json file
+4. once the user reopens the program, all changes saved on the json file are reloaded and shown to the user.
+
+**Extensions:**
+- Errors may or may not persist between instances
+
+**Success outcome:**
+User is able to see the last info they typed after restarting the program
+---
+
 ## Minimal Viable Product (MVP)
 
 | Team Member | MVP Use Case |
@@ -185,6 +205,7 @@ User is able to see their current pulls (up to 6 months ago)
 | Donggyu | Use Case 3: Calculate Pull Cost in Chosen Currency |
 | Rebecca | Use Case 4: Compare Across Games |
 | Electra | Use Case 5: Getting pull data, probabilities, and information on characters. |
+| Justin | Use Case 6: Automatically Saving data to a Json file. |
  
 
 ---
@@ -224,11 +245,17 @@ Used by Use Case 1 (Calculate Pull Probability) and Use Case 4 (Compare Across G
 
 **How it is used in the program:** Retrieves Honkai: Star rail Game Data, including information on Weapons, Characters, Banners and more. 
 
-**API Name:**
+**API Name: JFreeChart**
 
-**Documentation:** [Link]
+**Documentation:** https://javadoc.io/doc/org.jfree/jfreechart/latest/index.html
 
-**How it is used in the program:**
+**How it is used in the program: Creates and displays a Histogram for Swing using simulated**
+
+**API Name: Gson**
+
+**Documentation:** https://google.github.io/gson/UserGuide.html
+
+**How it is used in the program: converts Json files to Objects and back to Json files. Helps with Data Permenance.**
 
 ---
 

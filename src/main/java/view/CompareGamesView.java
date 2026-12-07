@@ -1,4 +1,3 @@
-
 package view;
 
 import interface_adapter.compare_games.CompareGamesController;
@@ -201,13 +200,13 @@ public class CompareGamesView extends JPanel
             int pity2 = Integer.parseInt(
                     pity2Field.getText().trim());
 
-            // Check that banner types have been selected.
+            // Check that banners have been selected.
             if (banner1 == null || banner2 == null) {
                 throw new IllegalArgumentException(
                         "Please select a banner type for each game.");
             }
 
-            // Pass inputs to the controller.
+            // Pass banner types to the controller.
             controller.execute(
                     game1, game2,
                     banner1, banner2,
@@ -242,10 +241,10 @@ public class CompareGamesView extends JPanel
         result1.setText(viewModel.getGame1() + ": "
                 + viewModel.getProbability1());
 
-        result2.setText(viewModel.getGame2() + ": "
-                + viewModel.getProbability2());
-    }
+            result2.setText(viewModel.getGame2() + ": "
+                    + viewModel.getProbability2());
 
+    }
     /**
      * Connects Compare Games to the existing Cost Conversion view.
      */
@@ -254,23 +253,18 @@ public class CompareGamesView extends JPanel
         this.convertToCostAction = action;
     }
 
-    /**
-     * Captures the current inputs and results.
-     */
     @Override
     public Map<String, String> captureInputs() {
         final Map<String, String> inputs = new HashMap<>();
-
         inputs.put("game1", (String) game1Box.getSelectedItem());
         inputs.put("game2", (String) game2Box.getSelectedItem());
+        inputs.put("pulls", pullsField.getText());
         inputs.put("banner1", (String) banner1Box.getSelectedItem());
         inputs.put("banner2", (String) banner2Box.getSelectedItem());
-        inputs.put("pulls", pullsField.getText());
         inputs.put("pity1", pity1Field.getText());
         inputs.put("pity2", pity2Field.getText());
         inputs.put("result1", result1.getText());
         inputs.put("result2", result2.getText());
-
         return inputs;
     }
 

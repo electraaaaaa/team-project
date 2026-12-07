@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ViewModel for the Compare Across Games use case.
+ * View model for the Compare Across Games use case.
  */
 public class CompareGamesViewModel {
 
@@ -17,9 +17,6 @@ public class CompareGamesViewModel {
     private final List<CompareGamesViewModelListener> listeners =
             new ArrayList<>();
 
-    /**
-     * Update the comparison results.
-     */
     public void setResults(String game1, String game2,
                            String probability1, String probability2) {
         this.game1 = game1;
@@ -27,7 +24,7 @@ public class CompareGamesViewModel {
         this.probability1 = probability1;
         this.probability2 = probability2;
 
-        notifyListeners();
+        notifyListeners();;
     }
 
     public String getGame1() {

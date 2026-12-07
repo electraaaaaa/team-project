@@ -1,6 +1,7 @@
 # Project Name: Gacha Game Pull Analysis
 
 ## Team Information
+TUT0201, Group #20 
 
 ### Team Members
 - Seoyun Ju
@@ -35,7 +36,7 @@ As a player, I want to simulate thousands of pull sessions, so that I can see th
 As a player, I want to see the estimated cost of a given number of pulls in my chosen currency, so that I understand the real spending involved.
 
 ### User Story 4 
-As a player, I want to compare the pity systems of Hoyoverse games side by side, so that I can see which is more favourable. 
+As a player, I want to compare my probability of obtaining a 5-star item across two HoYoverse games based on their banner types, current pity counts, and number of planned pulls, so that I can determine which offers a better chance of obtaining a 5-star.
 
 ### User Story 5
 As a player, I want to be able to enter my pull history easily from a link so that I don’t have to type everything in manually, and see what characters I've gotten.
@@ -127,23 +128,29 @@ As a player, I want my inputs and results to be saved automatically, so that the
 
 **Primary actor:** Player
 
-**Precondition:** App must have access to both games’ pity systems 
+**Precondition:** The application must have access to the pity systems and banner types for both selected games.
 
-**Trigger:** Player selects 2 games and 2 respective banners to compare and clicks “compare” button. 
+**Trigger:** Player selects two different games, their respective banner types, and clicks the "Compare" button.
 
-**Success Outcome:** Player is able to see side-by-side comparison of 2 games.  
+**Success Outcome:** layer can view the probabilities of obtaining at least one 5-star item in two different games side by side, allowing them to determine which offers a more favourable probability. 
 
 **Main success scenario**
-1. Player selects 2 games and clicks compare button 
-2. The player enters the amount of pulls they want to compare in the text field (Across Hoyoverse games they cost the same) 
-3. Player enters current pity count (pulls since last 5-star)  for each game (if applicable, otherwise default is 0) 
-4. The system retrieves the pity rules for both selected games.
-5. The system calculates the probability of obtaining a 5-star reward within the specified number of pulls for each game. (Refer to User Story 1) 
-6. The system displays the results side by side, allowing the player to compare the two pity system in the same window 
+1. Player selects two different HoYoverse games (Genshin Impact and Honkai: Star Rail).
+2. Player selects a banner type (Character, Weapon, or Standard) for each game.
+3. Player enters the number of planned pulls they want to compare. The same number of pulls is used for both games.
+4. Player enters their current pity count (pulls since their last 5-star) for each game, with a default value of 0.
+5. Player clicks the "Compare" button.
+6. The system validates the inputs and retrieves the corresponding pity rules for each selected game and banner type.
+7. The system calculates the probability of obtaining at least one 5-star item within the specified number of pulls for each game.
+8. The system displays both probabilities side by side in the same window.
+9. The system displays two additional buttons, "Convert Game 1 to Cost" and "Convert Game 2 to Cost", allowing the player to navigate to the Pull Cost calculator with the selected game's information automatically populated.
 
 **Extensions**
-2a. Invalid pull count (only accept positive integers) : Player entered an invalid pull count triggers error message
-3a. Invalid pity count (only accept positive integers 0-90) : Player entered an invalid pull count triggers error message
+1a. Invalid game selection: If the player selects the same game twice, the system displays an error message requesting two different games.
+2a. Invalid banner selection: If no valid banner type is selected for either game, the system displays an error message.
+3a. Invalid pull count: If the player enters a non-integer or non-positive number of pulls, the system displays an error message.
+4a. Invalid pity count: If the player enters a non-integer, negative pity count, or a pity count greater than or equal to the selected banner's hard pity, the system displays an error message.\
+9a. Cost conversion: If the player clicks either Convert to Cost button, the system navigates to the existing Pull Cost use case and automatically populates the selected game and number of planned pulls.
 
 
 ### Use Case 5 : Get Pull History and General Game Data

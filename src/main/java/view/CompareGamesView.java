@@ -2,17 +2,19 @@ package view;
 
 import interface_adapter.compare_games.CompareGamesController;
 import interface_adapter.compare_games.CompareGamesViewModel;
+import interface_adapter.compare_games.CompareGamesViewModelListener;
 import interface_adapter.session.InputSnapshotProvider;
 import java.awt.*;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import javax.swing.*;
 
 /** Swing view for comparing pity probabilities across games. */
 public class CompareGamesView extends JPanel
-    implements PropertyChangeListener, InputSnapshotProvider {
+    implements CompareGamesViewModelListener, InputSnapshotProvider, ActionListener {
 
   private final CompareGamesController controller;
   private final CompareGamesViewModel viewModel;
@@ -38,18 +40,28 @@ public class CompareGamesView extends JPanel
   private final JLabel result2 = new JLabel("Game 2: --");
   private final JLabel errorLabel = new JLabel(" ");
 
-  /**
-   * Instantiates a new Compare games view.
-   *
-   * @param controller the controller
-   * @param viewModel the view model
-   */
+  // Compare and cost conversion buttons.
+  private final JButton compareButton = new JButton("Compare");
+
+  private final JButton costGame1Button = new JButton("Convert Game 1 to Cost");
+
+  private final JButton costGame2Button = new JButton("Convert Game 2 to Cost");
+
+  // Callback for transferring game and pulls to Pull Cost.
+  private BiConsumer<String, Integer> convertToCostAction;
+
+  // Inputs from the most recent successful comparison.
+  private String lastGame1;
+  private String lastGame2;
+  private int lastPulls;
+
   public CompareGamesView(CompareGamesController controller, CompareGamesViewModel viewModel) {
 
     this.controller = controller;
     this.viewModel = viewModel;
 
-    viewModel.addPropertyChangeListener(this);
+    // Register the custom ViewModel listener.
+    viewModel.addListener(this);
 
     setLayout(new BorderLayout(10, 10));
 
@@ -80,9 +92,14 @@ public class CompareGamesView extends JPanel
     inputPanel.add(new JLabel("Game 2 current pity:"));
     inputPanel.add(pity2Field);
 
-    // Compare button.
-    JButton compareButton = new JButton("Compare");
-    compareButton.addActionListener(event -> compareGames());
+    // Register button listeners.
+    compareButton.addActionListener(this);
+    costGame1Button.addActionListener(this);
+    costGame2Button.addActionListener(this);
+
+    // Hide cost buttons until a calculation succeeds.
+    costGame1Button.setVisible(false);
+    costGame2Button.setVisible(false);
 
     // Results panel.
     JPanel resultsPanel = new JPanel(new GridLayout(2, 1, 10, 10));
@@ -90,18 +107,53 @@ public class CompareGamesView extends JPanel
     resultsPanel.add(result1);
     resultsPanel.add(result2);
 
+    // Panel for cost conversion buttons.
+    JPanel costPanel = new JPanel(new FlowLayout());
+
+    costPanel.add(costGame1Button);
+    costPanel.add(costGame2Button);
+
+    // Combine probability results and cost buttons.
+    JPanel resultsWithCost = new JPanel(new BorderLayout(10, 10));
+
+    resultsWithCost.add(resultsPanel, BorderLayout.NORTH);
+    resultsWithCost.add(costPanel, BorderLayout.CENTER);
+
+    // Bottom panel.
     JPanel bottomPanel = new JPanel(new BorderLayout(10, 10));
 
     bottomPanel.add(compareButton, BorderLayout.NORTH);
-    bottomPanel.add(resultsPanel, BorderLayout.CENTER);
+    bottomPanel.add(resultsWithCost, BorderLayout.CENTER);
     bottomPanel.add(errorLabel, BorderLayout.SOUTH);
 
     add(inputPanel, BorderLayout.NORTH);
     add(bottomPanel, BorderLayout.CENTER);
   }
 
+  /** Handles button clicks. */
+  @Override
+  public void actionPerformed(ActionEvent event) {
+
+    if (event.getSource() == compareButton) {
+      compareGames();
+    } else if (event.getSource() == costGame1Button) {
+      if (convertToCostAction != null) {
+        convertToCostAction.accept(lastGame1, lastPulls);
+      }
+    } else if (event.getSource() == costGame2Button) {
+      if (convertToCostAction != null) {
+        convertToCostAction.accept(lastGame2, lastPulls);
+      }
+    }
+  }
+
   /** Called when the player clicks Compare. */
   private void compareGames() {
+
+    // Hide cost buttons when starting a new comparison.
+    costGame1Button.setVisible(false);
+    costGame2Button.setVisible(false);
+
     try {
       String game1 = (String) game1Box.getSelectedItem();
       String game2 = (String) game2Box.getSelectedItem();
@@ -124,6 +176,15 @@ public class CompareGamesView extends JPanel
       // Pass banner types to the controller.
       controller.execute(game1, game2, banner1, banner2, pulls, pity1, pity2);
 
+      // Save inputs from the successful comparison.
+      lastGame1 = game1;
+      lastGame2 = game2;
+      lastPulls = pulls;
+
+      // Display the cost conversion buttons.
+      costGame1Button.setVisible(true);
+      costGame2Button.setVisible(true);
+
       errorLabel.setText(" ");
 
     } catch (NumberFormatException exception) {
@@ -136,13 +197,15 @@ public class CompareGamesView extends JPanel
 
   /** Updates the GUI when the ViewModel changes. */
   @Override
-  public void propertyChange(PropertyChangeEvent event) {
-    if ("results".equals(event.getPropertyName())) {
+  public void onResultsChanged() {
+    result1.setText(viewModel.getGame1() + ": " + viewModel.getProbability1());
 
-      result1.setText(viewModel.getGame1() + ": " + viewModel.getProbability1());
+    result2.setText(viewModel.getGame2() + ": " + viewModel.getProbability2());
+  }
 
-      result2.setText(viewModel.getGame2() + ": " + viewModel.getProbability2());
-    }
+  /** Connects Compare Games to the existing Cost Conversion view. */
+  public void setConvertToCostAction(BiConsumer<String, Integer> action) {
+    this.convertToCostAction = action;
   }
 
   @Override
@@ -150,14 +213,17 @@ public class CompareGamesView extends JPanel
     final Map<String, String> inputs = new HashMap<>();
     inputs.put("game1", (String) game1Box.getSelectedItem());
     inputs.put("game2", (String) game2Box.getSelectedItem());
+    inputs.put("pulls", pullsField.getText());
     inputs.put("banner1", (String) banner1Box.getSelectedItem());
     inputs.put("banner2", (String) banner2Box.getSelectedItem());
-    inputs.put("pulls", pullsField.getText());
     inputs.put("pity1", pity1Field.getText());
     inputs.put("pity2", pity2Field.getText());
+    inputs.put("result1", result1.getText());
+    inputs.put("result2", result2.getText());
     return inputs;
   }
 
+  /** Restores previously saved inputs and results. */
   @Override
   public void restoreInputs(Map<String, String> inputs) {
     if (inputs.get("game1") != null) {
@@ -180,6 +246,12 @@ public class CompareGamesView extends JPanel
     }
     if (inputs.get("pity2") != null) {
       pity2Field.setText(inputs.get("pity2"));
+    }
+    if (inputs.get("result1") != null) {
+      result1.setText(inputs.get("result1"));
+    }
+    if (inputs.get("result2") != null) {
+      result2.setText(inputs.get("result2"));
     }
   }
 }

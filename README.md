@@ -1,4 +1,4 @@
-# Project Name: 
+# Project Name: Gacha Game Pull Analysis
 
 ## Team Information
 
@@ -11,45 +11,37 @@
 
 ---
 
-## Domain Background 
-Gacha games use a randomized reward system, in which players spend in-game currency to obtain characters, weapons, or other items. 
+## Domain Background
+Gacha games are games where players spend in-game currency on pulls, which are random draws for characters, weapons, or other items. Pulls are made on banners, reward pools that usually feature one limited character or weapon with a boosted rate. 5-star items are the rarest, with a base rate of around 0.6%.
 
-A pull is one attempt to receive a random reward from the available pool of items. Each possible reward has a specific probability of being obtained, and rewards are usually divided into different rarity levels. In many gacha games, pulls are organized into limited-time banners, which are specific reward pools that feature a selected group of characters or items. Each pull requires a payment using in-game currency or real money.
+To stop players from going too long without a 5-star, each game has a pity system. Pity is the number of pulls since the last 5-star. After a certain point (soft pity) the rate goes up every pull, and at hard pity (usually 90 pulls) a 5-star is guaranteed, after which pity resets. Players can't buy a specific 5-star directly. They buy in-game currency like Primogems or Stellar Jades with real money and use it to pull, so it's hard to tell how much a character will actually cost.
 
-A banner is a temporary pool of rewards you can pull from. For example, a banner might contain several characters, but advertise one featured character with a higher probability of appearing. Different banners can have different characters, probabilities, costs, or availability periods. (delete unnecessary) Some featured rewards may have increased probabilities of being obtained while the banner is active. 
+## Project Description
+Gacha Game Pull Analysis helps players of Genshin Impact and Honkai: Star Rail understand their pulls before and after they spend. A player can check their chance of getting a 5-star from their current pity, simulate thousands of pull sessions to see the range of outcomes, and see how much a number of pulls would cost in real money in their own currency. They can also compare the pity systems of the two games side by side.
 
-Each gacha game has its own pity system, which prevents players from going too many pulls without receiving a high-rarity reward. For example, it is common in gacha games for a player to receive a 5-star reward guaranteed within 90 pulls, while at least one 4-star reward is guaranteed within every 10 pulls. The number of pulls since the last high-rarity reward is commonly referred to as the player’s pity, and this count may reset once that reward is obtained. Players generally cannot directly purchase a specific 5-star character or item. Instead, they spend in-game currency to pull for a chance to obtain it. This in-game currency, such as Primogems, Stellar Jades, Polychromes, or other game-specific currencies, can often be obtained through gameplay or purchased using real money. As a result, a player may spend real currency, such as CAD, to obtain in-game currency, which is then used to perform pulls.
-
-Loot boxes are a broader form of randomized reward container and may appear as occasional rewards or purchases without being centered on character collection or banner-based progression. Gacha systems and loot boxes are both randomized reward mechanisms in which players receive an item from a predefined pool of possible rewards. The primary distinction lies in how these systems are implemented. Gacha systems typically involve repeated pulls from banners that feature collectible characters, weapons, or other items, often with specified probabilities or increased rates for selected rewards. 
-
-
-## Program Summary 
-Our system is designed to help players analyze and better understand their gacha pull results. Users can manually enter their pull history or import it from a supported pull-history API and the targeted 5-star. The program will calculate statistics such as rarity distribution, observed versus expected pull rates, and the probability of obtaining specific rewards within a given number of pulls. It can also estimate the number of future pulls or costs required to reach certain outcomes, allowing users to compare their results with the game’s advertised probabilities and make more informed decisions.
-
-
-## Program Description 
-
-
-
+Players can import their own pull history from the game with a link, and see every pull they made along with stats like total pulls and currency spent. Everything they enter is saved automatically, so it's still there the next time they open the program.
 
 ---
 
 ## User Stories
 
 ### User Story 1: Calculate Pull Probability
-As a user, I want to enter my current pity and the number of pulls I plan to make, so that I can see my chance of getting a 5-star.
+As a player, I want to enter my current pity and the number of pulls I plan to make, so that I can see my chance of getting a 5-star.
 
 ### User Story 2 Pull Simulation
-As a user, I want to simulate thousands of pull sessions, so that I can see the distribution of outcomes.
+As a player, I want to simulate thousands of pull sessions, so that I can see the distribution of outcomes.
 
 ### User Story 3
-As a user, I want to see the estimated cost of a given number of pulls in my chosen currency, so that I understand the real spending involved.
+As a player, I want to see the estimated cost of a given number of pulls in my chosen currency, so that I understand the real spending involved.
 
 ### User Story 4 
-As a user, I want to compare the pity systems of Hoyoverse games side by side, so that I can see which is more favourable. 
+As a player, I want to compare the pity systems of Hoyoverse games side by side, so that I can see which is more favourable. 
 
 ### User Story 5
-As a user, I want to be able to enter my pull history easily from a link so that I don’t have to type everything in manually, and see what characters I've gotten.
+As a player, I want to be able to enter my pull history easily from a link so that I don’t have to type everything in manually, and see what characters I've gotten.
+
+### User Story 6
+As a player, I want my inputs and results to be saved automatically, so that they're still there when I reopen the program.
 
 ---
 
@@ -172,9 +164,7 @@ As a user, I want to be able to enter my pull history easily from a link so that
  - In case of a invalid link, notify the user. 
  - Instruction button to show instructions to the user to help find the authkey link
 
-**Success outcome:** 
-User is able to see their current pulls (up to 6 months ago)
----
+**Success outcome:** User is able to see their current pulls (up to 6 months ago)
 
 ### Use Case 6 : Automatically Save all changes so the System keeps information past the program closing.
 **Primary actor:** Player
@@ -192,8 +182,8 @@ User is able to see their current pulls (up to 6 months ago)
 **Extensions:**
 - Errors may or may not persist between instances
 
-**Success outcome:**
-User is able to see the last info they typed after restarting the program
+**Success outcome:** User is able to see the last info they typed after restarting the program
+
 ---
 
 ## Minimal Viable Product (MVP)
@@ -219,9 +209,44 @@ Stores the pity rules for one banner: the base 5-star rate, the pull where soft 
 
 Used by Use Case 1 (Calculate Pull Probability) and Use Case 4 (Compare Across Games).
 
-### Entity 2
+### Entity 2: Game
+A supported game (Genshin Impact or Honkai: Star Rail).
+- Instance variables: `name`, `gameCurrency`, `moneyPackages` (in-game currency amount -> price), `collectables`, `banners`
+- `getPityRule(banner)`: the pity rules for a banner.
+- `getCostOfPulls(n)`: the in-game currency needed for n pulls.
+- `getAllBanners()`, `getAllCollectables()`, `getMoneyPackages()`
 
-(Add additional entities as needed.)
+Used by Use Case 3 (Calculate Pull Cost) and Use Case 5 (Pull History).
+
+### Entity 3: Banner
+One banner in a game.
+- Instance variables: `id`, `name`, `startDate`, `endDate`, `rates`, `pity`, `type` (character, weapon, standard), `featuredItems`
+
+### Entity 4: Collectable
+A character or weapon that can be pulled.
+- Instance variables: `name`, `type`, `rarity`
+- `isFiveStar()`, `getRarity()`, `getCollectableType()`
+
+### Entity 5: Pull
+One pull on a banner.
+- Instance variables: `game`, `cost`, `rate`, `bannerType`, `timeStamp`
+- `getRate()`, `getBanner()`
+
+### Entity 6: PullHistory
+A player's pulls on one banner type.
+- Instance variables: `type`, `totalPulls`, `currentPity`, `pullList`
+- `addPull(pull)`: adds a pull to the history.
+- `countByRarity(rarity)`: how many pulls gave a given rarity.
+- `getPityPerPull()`: the pity count at each pull.
+
+### Entity 7: GamePullHistories
+All of a player's pull histories for one game, one `PullHistory` per banner type.
+- Instance variables: `game`, `histories`
+- `addHistory(history)`, `getHistory(type)`, `getAllHistories()`
+
+Used by Use Case 5 (Pull History).
+
+`PitySystem`, `Game`, `Collectable`, `PullHistory` and `GamePullHistories` are created through factory classes (e.g. `PitySystemFactory`, `GameFactory`) in the data access layer.
 
 ---
 
@@ -233,29 +258,39 @@ Used by Use Case 1 (Calculate Pull Probability) and Use Case 4 (Compare Across G
 
 **How it is used in the program:** Retrieves supported currencies for the currency dropdown menu and retrieves exchange rates to convert the estimated CAD cost into the player's chosen currency.
 
+**Successfully called:** Yes
+
 **API Name:** Official Hoyoverse API
 
 **Documentation:** https://deepwiki.com/juliuskreutz/stardb-api/5.1-import-system
 
 **How it is used in the program:** Retrieves Pull History Records from Hoyoverse games. 
 
+**Successfully called:** Yes
+
 **API Name:** StarDB
 
 **Documentation:** https://stardb.gg/api/swagger-ui/#/
 
-**How it is used in the program:** Retrieves Honkai: Star rail Game Data, including information on Weapons, Characters, Banners and more. 
+**How it is used in the program:** Retrieves Honkai: Star Rail Game Data, including information on Weapons, Characters, Banners and more. Also used for the Genshin Impact banner list.
 
-**API Name: JFreeChart**
+**Successfully called:** Yes
+
+**API Name:** JFreeChart
 
 **Documentation:** https://javadoc.io/doc/org.jfree/jfreechart/latest/index.html
 
-**How it is used in the program: Creates and displays a Histogram for Swing using simulated**
+**How it is used in the program:** Draws the histogram of simulation results in the Simulate Pulls page.
 
-**API Name: Gson**
+**Successfully called:** Yes (Java library, not a web API)
+
+**API Name:** Gson
 
 **Documentation:** https://google.github.io/gson/UserGuide.html
 
-**How it is used in the program: converts Json files to Objects and back to Json files. Helps with Data Permenance.**
+**How it is used in the program:** Converts the saved session to and from JSON, so the program can save and reload everything the player entered.
+
+**Successfully called:** Yes (Java library, not a web API)
 
 ---
 
@@ -266,16 +301,43 @@ Used by Use Case 1 (Calculate Pull Probability) and Use Case 4 (Compare Across G
 Pull History DAO UML diagram:
 ![PullHistoryDAO UML Diagram](src/main/resources/images/pull-history-dao.png)
 
-### Sequence Diagrams
-
 ---
 
 ## How to Run
 
-1. Run Main.java
+**Requirements:** Java 11 or newer, Maven, and an internet connection (the program fetches game data, exchange rates and pull history online).
+
+1. Clone the repository and open it in IntelliJ IDEA as a Maven project.
+2. Let Maven download the dependencies (JFreeChart, Gson, OkHttp, org.json, JUnit).
+3. Run `src/main/java/app/Main.java`.
+
+To import pull history, open the game, copy your gacha log link and paste it into the Pull History page. The Instructions button on that page shows how to find the link.
+
+Your inputs are saved automatically to `src/main/resources/session.json` and loaded again the next time you start the program.
+
+To run the tests:
+```bash
+mvn test
+```
+
+To run the Checkstyle check (Google Java Style), which also runs as part of the build:
+```bash
+mvn compile
+```
 
 ---
 
 ## Notes
 
-[Any additional project information.]
+**Supported games:** Genshin Impact and Honkai: Star Rail (character, weapon and standard banners).
+
+**Pity rules:** The 5-star pity rules for each banner are stored in `InMemoryGameDataAccessObject`. 4-star pity and the 50/50 for the featured 5-star are not included in the probability calculation.
+
+**Design patterns:**
+- Builder: `Appbuilder`
+- Factory: entity factories such as `PitySystemFactory` and `CollectableFactory`
+- Template Method: `HoyoverseGamePullHistoriesTemplate`, extended by the Genshin and Star Rail pull history DAOs
+- Facade: `SimulateFacade`, used by `SimulateInteractor`
+- Observer: views listen to their view models
+
+**Code style:** Checkstyle (Google Java Style) runs with every Maven build.

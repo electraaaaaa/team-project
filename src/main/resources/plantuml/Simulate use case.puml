@@ -1,0 +1,103 @@
+@startuml SimulateSRP
+title Simulate use case: Single Responsibility Principle
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+hide empty members
+
+legend right
+  Each colored class has one reason to change.
+  Orange: the use case flow
+  Grey: single entry point to the tools
+  Blue: simulation rules
+  Yellow: chart building
+  Green: statistics
+endlegend
+
+package "use_case.simulate_pulls" {
+
+    interface SimulateInputBoundary {
+        + execute(SimulateInputData)
+    }
+    interface SimulateOutputBoundary {
+        + prepareSuccessView(SimulateOutputData)
+        + prepareFailView(String)
+    }
+    class SimulateInputData
+    class SimulateOutputData
+
+    class SimulateInteractor #FFD9A8 {
+        - simulatePresenter: SimulateOutputBoundary
+        - simulateFacade: SimulateFacade
+        + execute(SimulateInputData)
+    }
+
+    class SimulateFacade #E3E3E3 {
+        - runSimulationHandler: RunSimulationHandler
+        - jChartBuilder: JChartBuilder
+        - statisticsHandler: StatisticsHandler
+        + runSimulation(...): double[]
+        + createChart(double[]): JFreeChart
+        + findQuartiles(double[]): double[]
+        + mean(double[]): double
+    }
+
+    class RunSimulationHandler #CFE4FA {
+        + runSimulation(numSims, pullCountPerSim, hardPity,\nsoftPity, baseRate, softPityIncreaseRate,\nguaranteeLimited): double[]
+    }
+
+    class JChartBuilder #FFF6B8 {
+        + createChart(double[]): JFreeChart
+    }
+
+    class StatisticsHandler #CDEFCF {
+        + findQuartiles(double[]): double[]
+        + mean(double[]): double
+        - median(double[], int, int): double
+    }
+}
+
+' use case flow
+SimulateInteractor ..|> SimulateInputBoundary
+SimulateInteractor --> SimulateOutputBoundary
+SimulateInteractor ..> SimulateInputData : reads
+SimulateInteractor ..> SimulateOutputData : creates
+SimulateInteractor *-- SimulateFacade : creates and uses
+
+' the facade only delegates
+SimulateFacade *-- RunSimulationHandler
+SimulateFacade *-- JChartBuilder
+SimulateFacade *-- StatisticsHandler
+
+note right of SimulateInteractor
+  <b>Responsibility:</b> carry out the Simulate use case.
+  Checks the inputs, asks the facade for the
+  results, and hands them to the presenter.
+  It no longer knows how a simulation runs,
+  how a chart is drawn or how a quartile is found.
+end note
+
+note right of SimulateFacade
+  <b>Responsibility:</b> give the interactor one simple
+  entry point to the simulation tools.
+  It only delegates and contains no logic of its own.
+end note
+
+note bottom of RunSimulationHandler
+  <b>Responsibility:</b> simulating pulls
+  (pity, soft pity, 50/50, guarantee).
+  Changes only if the game rules change.
+end note
+
+note bottom of JChartBuilder
+  <b>Responsibility:</b> building the histogram.
+  Changes only if the chart's look changes.
+end note
+
+note bottom of StatisticsHandler
+  <b>Responsibility:</b> statistics of the results.
+  Changes only if the calculations change.
+end note
+
+@enduml

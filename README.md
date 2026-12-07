@@ -51,6 +51,9 @@ As a user, I want to compare the pity systems of Hoyoverse games side by side, s
 ### User Story 5
 As a user, I want to be able to enter my pull history easily from a link so that I don’t have to type everything in manually, and see what characters I've gotten.
 
+### User Story 6
+As a user, I want to be able to close and reopen my program and continue with any info I had before I closed.
+
 ---
 
 ## Use Cases

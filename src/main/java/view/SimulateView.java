@@ -15,7 +15,7 @@ import org.jfree.chart.JFreeChart;
 
 /** The type Simulate view. */
 public class SimulateView extends JPanel
-    implements SimulateViewModelListener, InputSnapshotProvider {
+        implements SimulateViewModelListener, InputSnapshotProvider {
 
   private final SimulateViewModel simulateViewModel;
   private SimulateController simulateController = null;
@@ -23,6 +23,21 @@ public class SimulateView extends JPanel
   private static final Color BACKGROUND = new Color(255, 255, 255);
 
   private static final Color BORDER_COLOR = Color.BLACK;
+
+  // Small explanatory text
+  private static final Color DESCRIPTION_COLOR = new Color(90, 90, 90);
+  private static final float DESCRIPTION_FONT_SIZE = 10f;
+  private static final int LABEL_DESCRIPTION_WIDTH = 150;
+  private static final int NOTE_WIDTH = 220;
+  private static final int STATISTIC_DESCRIPTION_WIDTH = 130;
+
+  // Default input values (typical Genshin Impact character banner)
+  private static final String DEFAULT_SIMULATIONS = "10000";
+  private static final String DEFAULT_PULLS = "180";
+  private static final String DEFAULT_HARD_PITY = "90";
+  private static final String DEFAULT_SOFT_PITY = "74";
+  private static final String DEFAULT_BASE_RATE = "0.006";
+  private static final String DEFAULT_SOFT_PITY_INCREASE = "0.06";
 
   // Input fields
   private final JTextField simulationsField;
@@ -62,13 +77,13 @@ public class SimulateView extends JPanel
     setLayout(new GridBagLayout());
     setBackground(BACKGROUND);
 
-    // Initialize input fields
-    simulationsField = new JTextField();
-    pullsField = new JTextField();
-    hardPityField = new JTextField();
-    softPityField = new JTextField();
-    baseRateField = new JTextField();
-    softPityIncreaseField = new JTextField();
+    // Initialize input fields (with default values)
+    simulationsField = new JTextField(DEFAULT_SIMULATIONS);
+    pullsField = new JTextField(DEFAULT_PULLS);
+    hardPityField = new JTextField(DEFAULT_HARD_PITY);
+    softPityField = new JTextField(DEFAULT_SOFT_PITY);
+    baseRateField = new JTextField(DEFAULT_BASE_RATE);
+    softPityIncreaseField = new JTextField(DEFAULT_SOFT_PITY_INCREASE);
 
     guaranteedLimitedBox = new JComboBox<>(new String[] {"True", "False"});
 
@@ -80,24 +95,39 @@ public class SimulateView extends JPanel
     histogramPanel.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
 
     // Initialize statistics
-    meanLabel = new JLabel("Mean: _____");
-    medianLabel = new JLabel("Median: _____");
-    firstQuartileLabel = new JLabel("1st Quartile: _____");
-    thirdQuartileLabel = new JLabel("3rd Quartile: _____");
+    meanLabel = new JLabel("Mean: ");
+    medianLabel = new JLabel("Median: ");
+    firstQuartileLabel = new JLabel("1st Quartile: ");
+    thirdQuartileLabel = new JLabel("3rd Quartile: ");
 
     // Initialize error message
     errorMessageLabel = new JLabel(" ");
     errorMessageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+
+    // Title above everything
+    JLabel titleLabel = new JLabel("Pull Simulation", SwingConstants.CENTER);
+    titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 22f));
 
     // Build sections
     JPanel inputPanel = createInputPanel();
     JPanel topPanel = createTopPanel(inputPanel);
     JPanel outputPanel = createOutputPanel();
 
+    // Add title
+    GridBagConstraints titleConstraints = new GridBagConstraints();
+    titleConstraints.gridx = 0;
+    titleConstraints.gridy = 0;
+    titleConstraints.weightx = 1.0;
+    titleConstraints.weighty = 0;
+    titleConstraints.insets = new Insets(10, 0, 10, 0);
+    titleConstraints.fill = GridBagConstraints.HORIZONTAL;
+
+    add(titleLabel, titleConstraints);
+
     // Add top section, Allows for resizing based on the weights
     GridBagConstraints gbc = new GridBagConstraints();
     gbc.gridx = 0;
-    gbc.gridy = 0;
+    gbc.gridy = 1;
     gbc.weightx = 1.0;
     gbc.weighty = 0.68;
     gbc.fill = GridBagConstraints.BOTH;
@@ -105,26 +135,26 @@ public class SimulateView extends JPanel
     add(topPanel, gbc);
 
     // Add bottom section
-    gbc.gridy = 1;
+    gbc.gridy = 2;
     gbc.weighty = 0.32;
 
     add(outputPanel, gbc);
 
     runSimulationButton.addActionListener(
-        new ActionListener() {
-          public void actionPerformed(ActionEvent evt) {
-            if (evt.getSource().equals(runSimulationButton)) {
-              simulateController.execute(
-                  getNumberOfSimulations(),
-                  getNumberOfPulls(),
-                  getHardPity(),
-                  getSoftPity(),
-                  getBaseRate(),
-                  getSoftPityIncrease(),
-                  getGuaranteedLimited());
-            }
-          }
-        });
+            new ActionListener() {
+              public void actionPerformed(ActionEvent evt) {
+                if (evt.getSource().equals(runSimulationButton)) {
+                  simulateController.execute(
+                          getNumberOfSimulations(),
+                          getNumberOfPulls(),
+                          getHardPity(),
+                          getSoftPity(),
+                          getBaseRate(),
+                          getSoftPityIncrease(),
+                          getGuaranteedLimited());
+                }
+              }
+            });
   }
 
   /**
@@ -139,23 +169,34 @@ public class SimulateView extends JPanel
     panel.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
 
     String[] labels = {
-      "# of Simulations",
-      "# of Pulls per Sim",
-      "Hard Pity",
-      "Soft Pity",
-      "Base Rate",
-      "Soft Pity Increase",
-      "Guaranteed Limited"
+            "# of Simulations",
+            "# of Pulls per Sim",
+            "Hard Pity",
+            "Soft Pity",
+            "Base Rate",
+            "Soft Pity Increase",
+            "Guaranteed Limited"
+    };
+
+    // Small text under a label, or null for none
+    String[] descriptions = {
+            null,
+            null,
+            "A guarenteed hit, if number of pulls since last hit has reached this number,the pull rate will reset to the Base Rate",
+            null,
+            "The rate of getting a hit/5 star",
+            "After hitting soft pity, increases the base rate of getting a hit by this amount per next pull",
+            "If a 50% chance is failed, changes hits to become a 100% chance getting a rare/5 star"
     };
 
     JComponent[] fields = {
-      simulationsField,
-      pullsField,
-      hardPityField,
-      softPityField,
-      baseRateField,
-      softPityIncreaseField,
-      guaranteedLimitedBox
+            simulationsField,
+            pullsField,
+            hardPityField,
+            softPityField,
+            baseRateField,
+            softPityIncreaseField,
+            guaranteedLimitedBox
     };
 
     for (int i = 0; i < labels.length; i++) {
@@ -164,23 +205,19 @@ public class SimulateView extends JPanel
 
       gbc.gridy = i;
       gbc.insets = new Insets(3, 5, 3, 5);
-      gbc.fill = GridBagConstraints.BOTH;
 
       // Label column
       gbc.gridx = 0;
       gbc.weightx = 0.65;
+      gbc.fill = GridBagConstraints.BOTH;
 
-      JLabel label = new JLabel(labels[i], SwingConstants.CENTER);
+      panel.add(createLabelCell(labels[i], descriptions[i]), gbc);
 
-      label.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
-
-      label.setPreferredSize(new Dimension(170, 36));
-
-      panel.add(label, gbc);
-
-      // Input column
+      // Input column (stays centered when the label cell is taller)
       gbc.gridx = 1;
       gbc.weightx = 0.35;
+      gbc.fill = GridBagConstraints.HORIZONTAL;
+      gbc.anchor = GridBagConstraints.CENTER;
 
       fields[i].setPreferredSize(new Dimension(95, 36));
 
@@ -189,11 +226,27 @@ public class SimulateView extends JPanel
       panel.add(fields[i], gbc);
     }
 
+    // Note under all inputs
+    GridBagConstraints noteConstraints = new GridBagConstraints();
+
+    noteConstraints.gridx = 0;
+    noteConstraints.gridy = labels.length;
+    noteConstraints.gridwidth = 2;
+    noteConstraints.insets = new Insets(6, 5, 6, 5);
+    noteConstraints.anchor = GridBagConstraints.CENTER;
+
+    panel.add(
+            createDescriptionLabel(
+                    "2 kinds of hits, standard and limited, "
+                            + "there is a 50% chance of getting a limited every hit",
+                    NOTE_WIDTH),
+            noteConstraints);
+
     // Run Simulation button
     GridBagConstraints gbc = new GridBagConstraints();
 
     gbc.gridx = 0;
-    gbc.gridy = labels.length;
+    gbc.gridy = labels.length + 1;
     gbc.gridwidth = 2;
     gbc.insets = new Insets(5, 5, 10, 5);
 
@@ -204,6 +257,66 @@ public class SimulateView extends JPanel
     panel.add(runSimulationButton, gbc);
 
     return panel;
+  }
+
+  /**
+   * Creates a bordered label cell with an optional small description underneath.
+   *
+   * @param title the label text
+   * @param description small text shown under the label, or null for none
+   * @return the label cell
+   */
+  private JPanel createLabelCell(String title, String description) {
+
+    JPanel cell = new JPanel();
+    cell.setLayout(new BoxLayout(cell, BoxLayout.Y_AXIS));
+    cell.setBackground(BACKGROUND);
+    cell.setBorder(
+            BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(BORDER_COLOR),
+                    BorderFactory.createEmptyBorder(3, 3, 3, 3)));
+
+    JLabel titleLabel = new JLabel(title, SwingConstants.CENTER);
+    titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+    cell.add(Box.createVerticalGlue());
+    cell.add(titleLabel);
+    if (description != null) {
+      cell.add(Box.createVerticalStrut(2));
+      cell.add(createDescriptionLabel(description, LABEL_DESCRIPTION_WIDTH));
+    }
+    cell.add(Box.createVerticalGlue());
+
+    // Keep the original 170 x 36 size for cells with no description.
+    Dimension preferred = cell.getPreferredSize();
+    cell.setPreferredSize(new Dimension(170, Math.max(36, preferred.height)));
+
+    return cell;
+  }
+
+  /**
+   * Creates small, gray, wrapped text.
+   *
+   * @param text the text
+   * @param widthPixels the width the text wraps at
+   * @return the label
+   */
+  private JLabel createDescriptionLabel(String text, int widthPixels) {
+
+    JLabel label =
+            new JLabel(
+                    "<html><div style='width:"
+                            + widthPixels
+                            + "px; text-align:center'>"
+                            + text
+                            + "</div></html>",
+                    SwingConstants.CENTER);
+
+    label.setFont(label.getFont().deriveFont(Font.PLAIN, DESCRIPTION_FONT_SIZE));
+    label.setForeground(DESCRIPTION_COLOR);
+    label.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+    return label;
   }
 
   /**
@@ -255,10 +368,14 @@ public class SimulateView extends JPanel
 
     statisticsPanel.setBackground(BACKGROUND);
 
-    statisticsPanel.add(createStatisticBox(meanLabel));
-    statisticsPanel.add(createStatisticBox(medianLabel));
-    statisticsPanel.add(createStatisticBox(firstQuartileLabel));
-    statisticsPanel.add(createStatisticBox(thirdQuartileLabel));
+    statisticsPanel.add(createStatisticBox(meanLabel, null));
+    statisticsPanel.add(createStatisticBox(medianLabel, null));
+    statisticsPanel.add(
+            createStatisticBox(
+                    firstQuartileLabel, "25% of all simulations fall less than this value"));
+    statisticsPanel.add(
+            createStatisticBox(
+                    thirdQuartileLabel, "25% of all simulations fall above this value"));
 
     GridBagConstraints gbc = new GridBagConstraints();
 
@@ -295,25 +412,38 @@ public class SimulateView extends JPanel
    * creates a statistics box.
    *
    * @param label the label for the statistics box
+   * @param description small text shown under the label, or null for none
    * @return a statistics box panel
    */
-  private JPanel createStatisticBox(JLabel label) {
+  private JPanel createStatisticBox(JLabel label, String description) {
 
     JPanel box = new JPanel(new GridBagLayout());
 
     box.setBackground(BACKGROUND);
     box.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
 
-    box.add(label);
+    // Labels line up at the top of every box, with or without a description.
+    GridBagConstraints gbc = new GridBagConstraints();
+    gbc.gridx = 0;
+    gbc.gridy = 0;
+    gbc.weightx = 1.0;
+    gbc.anchor = GridBagConstraints.NORTH;
+    gbc.insets = new Insets(8, 5, 2, 5);
+
+    box.add(label, gbc);
+
+    gbc.gridy = 1;
+    gbc.weighty = 1.0;
+    gbc.insets = new Insets(0, 5, 8, 5);
+
+    if (description != null) {
+      box.add(createDescriptionLabel(description, STATISTIC_DESCRIPTION_WIDTH), gbc);
+    } else {
+      box.add(Box.createGlue(), gbc);
+    }
 
     return box;
   }
-
-  // ==========================================
-  // Controller communication
-  // ==========================================
-
-  // TODO: Add all input textfield and box listeners
 
   // ==========================================
   // Input getters
@@ -395,7 +525,7 @@ public class SimulateView extends JPanel
    * @param thirdQuartile the third quartile
    */
   public void displayStatistics(
-      double mean, double median, double firstQuartile, double thirdQuartile) {
+          double mean, double median, double firstQuartile, double thirdQuartile) {
     meanLabel.setText(String.format("Mean: %.2f", mean));
     medianLabel.setText(String.format("Median: %.2f", median));
 
@@ -416,7 +546,7 @@ public class SimulateView extends JPanel
 
   /** Clear error. */
   public void clearError() {
-    errorMessageLabel.setForeground(Color.BLACK);
+    errorMessageLabel.setForeground(Color.WHITE);
     errorMessageLabel.setText(" ");
   }
 
@@ -444,10 +574,10 @@ public class SimulateView extends JPanel
     } else {
       clearError();
       displayStatistics(
-          simulateViewModel.getState().getMean(),
-          simulateViewModel.getState().getMedian(),
-          simulateViewModel.getState().getQ1(),
-          simulateViewModel.getState().getQ3());
+              simulateViewModel.getState().getMean(),
+              simulateViewModel.getState().getMedian(),
+              simulateViewModel.getState().getQ1(),
+              simulateViewModel.getState().getQ3());
       displayChart(simulateViewModel.getState().getChart());
     }
   }
@@ -483,6 +613,6 @@ public class SimulateView extends JPanel
     baseRateField.setText(inputs.getOrDefault("baseRate", ""));
     softPityIncreaseField.setText(inputs.getOrDefault("softPityIncrease", ""));
     guaranteedLimitedBox.setSelectedItem(
-        "true".equals(inputs.get("guaranteedLimited")) ? "True" : "False");
+            "true".equals(inputs.get("guaranteedLimited")) ? "True" : "False");
   }
 }

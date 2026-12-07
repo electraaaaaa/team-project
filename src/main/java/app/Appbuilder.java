@@ -47,7 +47,6 @@ import use_case.save_session.SaveSessionOutputBoundary;
 import use_case.simulate_pulls.SimulateInputBoundary;
 import use_case.simulate_pulls.SimulateInteractor;
 import use_case.simulate_pulls.SimulateOutputBoundary;
-import use_case.simulate_pulls.StatisticsHandler;
 import view.CompareGamesView;
 import view.ConversionView;
 import view.ProbabilityView;
@@ -76,35 +75,35 @@ public class Appbuilder {
   GameFactory gameFactory = new GameFactory();
 
   private final InMemoryGameDataAccessObject gameDataAccessObject =
-          new InMemoryGameDataAccessObject();
+      new InMemoryGameDataAccessObject();
 
   private final StarRailPullHistoryDataAccessObject starRailPullHistoryDataAccessObject =
-          new StarRailPullHistoryDataAccessObject(
-                  collectableFactory, gamePullHistoriesFactory, pullHistoryFactory);
+      new StarRailPullHistoryDataAccessObject(
+          collectableFactory, gamePullHistoriesFactory, pullHistoryFactory);
 
   private final GenshinPullHistoryDataAccessObject genshinPullHistoryDataAccessObject =
-          new GenshinPullHistoryDataAccessObject(
-                  collectableFactory, gamePullHistoriesFactory, pullHistoryFactory);
+      new GenshinPullHistoryDataAccessObject(
+          collectableFactory, gamePullHistoriesFactory, pullHistoryFactory);
 
   /** The Dao map. */
   Map<String, PullHistoryDataAccessInterface> daoMap =
-          Map.of(
-                  "Genshin Impact",
-                  genshinPullHistoryDataAccessObject,
-                  "Honkai: Star Rail",
-                  starRailPullHistoryDataAccessObject);
+      Map.of(
+          "Genshin Impact",
+          genshinPullHistoryDataAccessObject,
+          "Honkai: Star Rail",
+          starRailPullHistoryDataAccessObject);
 
   private final GenshinGameDataAccessObject genshinGameDataAccessObject =
-          new GenshinGameDataAccessObject(gameFactory);
+      new GenshinGameDataAccessObject(gameFactory);
 
   private final StarRailGameDataAccessObject starRailGameDataAccessObject =
-          new StarRailGameDataAccessObject(gameFactory);
+      new StarRailGameDataAccessObject(gameFactory);
 
   private final GameDataDataAccessObject gameDataDataAccessObject =
-          new GameDataDataAccessObject(starRailGameDataAccessObject, genshinGameDataAccessObject);
+      new GameDataDataAccessObject(starRailGameDataAccessObject, genshinGameDataAccessObject);
 
   private final ExchangeRateDataAccessObject exchangeRateDataAccessObject =
-          new ExchangeRateDataAccessObject();
+      new ExchangeRateDataAccessObject();
 
   private final List<Game> games;
 
@@ -138,22 +137,20 @@ public class Appbuilder {
     // Keep Seoyun UC 1
     probabilityViewModel = new ProbabilityViewModel();
     probabilityView =
-            new ProbabilityView(
-                    probabilityViewModel,
-                    gameDataAccessObject.getGameNames(),
-                    gameDataAccessObject.getBannerTypes());
+        new ProbabilityView(
+            probabilityViewModel,
+            gameDataAccessObject.getGameNames(),
+            gameDataAccessObject.getBannerTypes());
 
     // Add Rebecca UC 4
     compareViewModel = new CompareGamesViewModel();
 
-    CompareGamesPresenter comparePresenter =
-            new CompareGamesPresenter(compareViewModel);
+    CompareGamesPresenter comparePresenter = new CompareGamesPresenter(compareViewModel);
 
     CompareGamesInteractor compareInteractor =
-            new CompareGamesInteractor(gameDataAccessObject, comparePresenter);
+        new CompareGamesInteractor(gameDataAccessObject, comparePresenter);
 
-    CompareGamesController compareController =
-            new CompareGamesController(compareInteractor);
+    CompareGamesController compareController = new CompareGamesController(compareInteractor);
 
     compareView = new CompareGamesView(compareController, compareViewModel);
 
@@ -172,13 +169,12 @@ public class Appbuilder {
   /** Adds the Probability Use Case to the App. @return the appbuilder */
   public Appbuilder addProbabilityUseCase() {
     final ProbabilityOutputBoundary probabilityOutputBoundary =
-            new ProbabilityPresenter(probabilityViewModel);
+        new ProbabilityPresenter(probabilityViewModel);
 
     final ProbabilityInputBoundary probabilityInteractor =
-            new ProbabilityInteractor(gameDataAccessObject, probabilityOutputBoundary);
+        new ProbabilityInteractor(gameDataAccessObject, probabilityOutputBoundary);
 
-    probabilityView.setProbabilityController(
-            new ProbabilityController(probabilityInteractor));
+    probabilityView.setProbabilityController(new ProbabilityController(probabilityInteractor));
 
     return this;
   }
@@ -192,16 +188,13 @@ public class Appbuilder {
       gameNames.add(game.getName());
     }
 
-    List<String> currencies =
-            exchangeRateDataAccessObject.getSupportedCurrencies();
+    List<String> currencies = exchangeRateDataAccessObject.getSupportedCurrencies();
 
     conversionViewModel = new ConversionViewModel();
 
-    conversionView =
-            new ConversionView(conversionViewModel, gameNames, currencies);
+    conversionView = new ConversionView(conversionViewModel, gameNames, currencies);
 
-    conversionView.setExitAction(
-            () -> cardLayout.show(cardPanel, ProbabilityViewModel.VIEW_NAME));
+    conversionView.setExitAction(() -> cardLayout.show(cardPanel, ProbabilityViewModel.VIEW_NAME));
 
     cardPanel.add(conversionView, ConversionViewModel.VIEW_NAME);
 
@@ -211,16 +204,13 @@ public class Appbuilder {
   /** Adds the Conversion Use Case to the App. @return the appbuilder */
   public Appbuilder addConversionUseCase() {
     final ConversionOutputBoundary conversionOutputBoundary =
-            new ConversionPresenter(conversionViewModel);
+        new ConversionPresenter(conversionViewModel);
 
     final ConversionInputBoundary conversionInteractor =
-            new ConversionInteractor(
-                    gameDataAccessObject,
-                    exchangeRateDataAccessObject,
-                    conversionOutputBoundary);
+        new ConversionInteractor(
+            gameDataAccessObject, exchangeRateDataAccessObject, conversionOutputBoundary);
 
-    conversionView.setConversionController(
-            new ConversionController(conversionInteractor));
+    conversionView.setConversionController(new ConversionController(conversionInteractor));
 
     return this;
   }
@@ -230,9 +220,7 @@ public class Appbuilder {
     pullHistoryViewModel = new PullHistoryViewModel();
 
     pullHistoryView =
-            new PullHistoryView(
-                    gameDataDataAccessObject.getGameNames(),
-                    pullHistoryViewModel);
+        new PullHistoryView(gameDataDataAccessObject.getGameNames(), pullHistoryViewModel);
 
     cardPanel.add(pullHistoryView, PullHistoryViewModel.VIEW_NAME);
 
@@ -241,14 +229,12 @@ public class Appbuilder {
 
   /** Adds the Pull History Use Case to the App. @return the appbuilder */
   public Appbuilder addPullHistoryUseCase() {
-    PullHistoryOutputBoundary pullHistoryPresenter =
-            new PullHistoryPresenter(pullHistoryViewModel);
+    PullHistoryOutputBoundary pullHistoryPresenter = new PullHistoryPresenter(pullHistoryViewModel);
 
     PullHistoryInputBoundary pullHistoryInteractor =
-            new PullHistoryInteractor(daoMap, pullHistoryPresenter);
+        new PullHistoryInteractor(daoMap, pullHistoryPresenter);
 
-    PullHistoryController pullHistoryController =
-            new PullHistoryController(pullHistoryInteractor);
+    PullHistoryController pullHistoryController = new PullHistoryController(pullHistoryInteractor);
 
     pullHistoryView.setPullHistoryController(pullHistoryController);
 
@@ -267,14 +253,11 @@ public class Appbuilder {
 
   /** Adds the Simulate Pull Use Case to the App. @return the appbuilder */
   public Appbuilder addSimulateUseCase() {
-    SimulateOutputBoundary simulatePresenter =
-            new SimulatePresenter(simulateViewModel);
+    SimulateOutputBoundary simulatePresenter = new SimulatePresenter(simulateViewModel);
 
-    SimulateInputBoundary simulateInteractor =
-            new SimulateInteractor(simulatePresenter);
+    SimulateInputBoundary simulateInteractor = new SimulateInteractor(simulatePresenter);
 
-    SimulateController simulateController =
-            new SimulateController(simulateInteractor);
+    SimulateController simulateController = new SimulateController(simulateInteractor);
 
     simulateView.setSimulateController(simulateController);
 
@@ -282,78 +265,69 @@ public class Appbuilder {
   }
 
   /**
-   * Wires the Save Session and Load Session use cases.
-   * Call after every view and use case has been added.
-   * The actual load and autosave listeners are started in build().
+   * Wires the Save Session and Load Session use cases. Call after every view and use case has been
+   * added. The actual load and autosave listeners are started in build().
    *
    * @return the appbuilder
    */
   public Appbuilder addSessionPersistence() {
     final JsonSessionDataAccessObject sessionDataAccessObject =
-            new JsonSessionDataAccessObject(
-                    JsonSessionDataAccessObject.defaultLocation());
+        new JsonSessionDataAccessObject(JsonSessionDataAccessObject.defaultLocation());
 
     // Save
-    final SaveSessionOutputBoundary savePresenter =
-            new SaveSessionPresenter();
+    final SaveSessionOutputBoundary savePresenter = new SaveSessionPresenter();
 
     final SaveSessionInteractor saveInteractor =
-            new SaveSessionInteractor(sessionDataAccessObject, savePresenter);
+        new SaveSessionInteractor(sessionDataAccessObject, savePresenter);
 
     final SessionSnapshotAssembler assembler =
-            new SessionSnapshotAssembler(
-                    probabilityViewModel,
-                    conversionViewModel,
-                    pullHistoryViewModel,
-                    simulateViewModel,
-                    compareViewModel,
-                    probabilityView,
-                    conversionView,
-                    pullHistoryView,
-                    simulateView,
-                    compareView);
+        new SessionSnapshotAssembler(
+            probabilityViewModel,
+            conversionViewModel,
+            pullHistoryViewModel,
+            simulateViewModel,
+            compareViewModel,
+            probabilityView,
+            conversionView,
+            pullHistoryView,
+            simulateView,
+            compareView);
 
     autoSaver =
-            new AutoSaver(
-                    new SaveSessionController(saveInteractor, assembler),
-                    AUTOSAVE_DELAY_MILLIS);
+        new AutoSaver(new SaveSessionController(saveInteractor, assembler), AUTOSAVE_DELAY_MILLIS);
 
     // Load
     final LoadSessionOutputBoundary loadPresenter =
-            new LoadSessionPresenter(
-                    probabilityViewModel,
-                    conversionViewModel,
-                    pullHistoryViewModel,
-                    simulateViewModel,
-                    compareViewModel,
-                    probabilityView,
-                    conversionView,
-                    pullHistoryView,
-                    simulateView,
-                    compareView);
+        new LoadSessionPresenter(
+            probabilityViewModel,
+            conversionViewModel,
+            pullHistoryViewModel,
+            simulateViewModel,
+            compareViewModel,
+            probabilityView,
+            conversionView,
+            pullHistoryView,
+            simulateView,
+            compareView);
 
     loadSessionController =
-            new LoadSessionController(
-                    new LoadSessionInteractor(
-                            sessionDataAccessObject,
-                            loadPresenter,
-                            collectableFactory));
+        new LoadSessionController(
+            new LoadSessionInteractor(sessionDataAccessObject, loadPresenter, collectableFactory));
 
     return this;
   }
 
   /**
-   * Connects the Cost Conversion View with the Probability Use Case.
+   * Connects the Cost Conversion View with the Probability Use case after the user calculates a
+   * probability.
    */
   private void showCostConversionFromProbability() {
-    conversionView.setInputs(
-            probabilityView.getSelectedGame(),
-            probabilityView.getPlannedPulls());
+    conversionView.setInputs(probabilityView.getSelectedGame(), probabilityView.getPlannedPulls());
 
     cardLayout.show(cardPanel, ConversionViewModel.VIEW_NAME);
   }
 
-  // NEW: Connect Compare Games to the existing Pull Cost screen.
+  // Connected Compare Games to the existing Pull Cost screen.
   /**
    * Opens Pull Cost using the selected game's comparison inputs.
    *
@@ -365,11 +339,9 @@ public class Appbuilder {
     cardLayout.show(cardPanel, ConversionViewModel.VIEW_NAME);
   }
 
-
   /** Builds the Application. @return the j frame */
   public JFrame build() {
-    final JFrame application =
-            new JFrame("Gacha Game Pull Analysis");
+    final JFrame application = new JFrame("Gacha Game Pull Analysis");
 
     // Navigation sidebar.
     JPanel navigationPanel = new JPanel();
@@ -387,28 +359,22 @@ public class Appbuilder {
 
     // Switch between views when buttons are clicked.
     probabilityButton.addActionListener(
-            event -> cardLayout.show(
-                    cardPanel, ProbabilityViewModel.VIEW_NAME));
+        event -> cardLayout.show(cardPanel, ProbabilityViewModel.VIEW_NAME));
 
     conversionButton.addActionListener(
-            event -> cardLayout.show(
-                    cardPanel, ConversionViewModel.VIEW_NAME));
+        event -> cardLayout.show(cardPanel, ConversionViewModel.VIEW_NAME));
 
     pullHistoryButton.addActionListener(
-            event -> cardLayout.show(
-                    cardPanel, PullHistoryViewModel.VIEW_NAME));
+        event -> cardLayout.show(cardPanel, PullHistoryViewModel.VIEW_NAME));
 
     simulateButton.addActionListener(
-            event -> cardLayout.show(
-                    cardPanel, SimulateViewModel.VIEW_NAME));
+        event -> cardLayout.show(cardPanel, SimulateViewModel.VIEW_NAME));
 
     // Existing single-game cost conversion.
-    probabilityView.setConvertToCostAction(
-            this::showCostConversionFromProbability);
+    probabilityView.setConvertToCostAction(this::showCostConversionFromProbability);
 
     // NEW: Connect both Compare Games cost buttons.
-    compareView.setConvertToCostAction(
-            this::showCostConversionFromCompare);
+    compareView.setConvertToCostAction(this::showCostConversionFromCompare);
 
     JPanel mainPanel = new JPanel(new BorderLayout());
 
@@ -453,11 +419,11 @@ public class Appbuilder {
     application.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
     application.addWindowListener(
-            new WindowAdapter() {
-              @Override
-              public void windowClosing(WindowEvent event) {
-                autoSaver.saveNow();
-              }
-            });
+        new WindowAdapter() {
+          @Override
+          public void windowClosing(WindowEvent event) {
+            autoSaver.saveNow();
+          }
+        });
   }
 }

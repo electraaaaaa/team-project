@@ -1,0 +1,108 @@
+@startuml
+!pragma layout elk
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFFE0
+skinparam noteBorderColor #A0A060
+hide empty members
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
+
+title Calculate Probability use case: Dependency Inversion
+
+package entity {
+  class PitySystem #D5E8D4 {
+    -baseRate: float
+    -softPityStart: int
+    -softPityIncrease: float
+    -hardPity: int
+    +getRateAt(int): float
+    +probabilityWithin(int, int): float
+  }
+}
+
+package use_case {
+  package calculate_probability {
+    class ProbabilityInteractor #FAD7AC {
+      -pityDataAccessObject: ProbabilityPityDataAccessInterface
+      -probabilityPresenter: ProbabilityOutputBoundary
+      +execute(ProbabilityInputData)
+    }
+    interface ProbabilityInputBoundary {
+      +execute(ProbabilityInputData)
+    }
+    interface ProbabilityOutputBoundary {
+      +prepareSuccessView(ProbabilityOutputData)
+      +prepareFailView(String)
+    }
+    class ProbabilityInputData
+    class ProbabilityOutputData
+    interface ProbabilityPityDataAccessInterface {
+      +getPitySystem(String, String): PitySystem
+    }
+  }
+}
+
+package interface_adapter.calculate_probability {
+  class ProbabilityViewModel #DAE8FC {
+    -state: ProbabilityState
+    +fireStateChanged()
+  }
+  class ProbabilityPresenter #DAE8FC {
+    +prepareSuccessView(ProbabilityOutputData)
+    +prepareFailView(String)
+  }
+  class ProbabilityController #DAE8FC {
+    +execute(String, String, String, String)
+  }
+}
+
+package data_access {
+  class InMemoryGameDataAccessObject #FFF2CC {
+    +getPitySystem(String, String): PitySystem
+  }
+}
+
+package view {
+  class ProbabilityView #E1D5E7 {
+    +stateChanged()
+  }
+}
+
+ProbabilityView -down-> ProbabilityController
+ProbabilityView -down-> ProbabilityViewModel
+ProbabilityPresenter -left-> ProbabilityViewModel
+ProbabilityPresenter -[hidden]right- ProbabilityController
+ProbabilityOutputBoundary -[hidden]right- ProbabilityPityDataAccessInterface
+ProbabilityInputBoundary -[hidden]right- ProbabilityInputData
+ProbabilityController -down-> ProbabilityInputBoundary
+ProbabilityController .down.> ProbabilityInputData : creates
+ProbabilityInteractor .up.|> ProbabilityInputBoundary
+ProbabilityInteractor -down-> ProbabilityOutputBoundary
+ProbabilityInteractor -down-> ProbabilityPityDataAccessInterface
+ProbabilityInteractor .right.> ProbabilityOutputData : creates
+ProbabilityInteractor .left.> PitySystem : uses
+ProbabilityPresenter .down.|> ProbabilityOutputBoundary
+ProbabilityPityDataAccessInterface <|.right. InMemoryGameDataAccessObject
+
+note left of ProbabilityInteractor
+  **Responsibility:** check the input (3a),
+  handle hard pity (4a), and ask PitySystem
+  for the chance. Only knows interfaces,
+  not the view or where the data comes from.
+end note
+
+note bottom of ProbabilityPityDataAccessInterface
+  **Dependency inversion:** the use case owns
+  this interface and the data access class
+  implements it, so the dependency points inward.
+end note
+
+note bottom of PitySystem
+  **Responsibility:** the pity rules for one
+  banner and the probability math.
+end note
+@enduml

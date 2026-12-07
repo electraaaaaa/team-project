@@ -298,6 +298,9 @@ Used by Use Case 5 (Pull History).
 
 ### UML Class Diagram
 
+Calculate Probability UML diagram:
+![Calculate Probability UML Diagram](src/main/resources/images/calculate-probability.png)
+
 Pull History DAO UML diagram:
 ![PullHistoryDAO UML Diagram](src/main/resources/images/pull-history-dao.png)
 

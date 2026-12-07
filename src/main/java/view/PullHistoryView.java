@@ -1,9 +1,6 @@
 package view;
 
-import interface_adapter.pull_history.PHState;
-import interface_adapter.pull_history.PullHistoryController;
-import interface_adapter.pull_history.PullHistoryViewModel;
-import interface_adapter.pull_history.PullHistoryViewModelListener;
+import interface_adapter.pull_history.*;
 import interface_adapter.session.InputSnapshotProvider;
 import java.awt.*;
 import java.awt.datatransfer.StringSelection;
@@ -133,6 +130,42 @@ public class PullHistoryView extends JPanel
     if (!SwingUtilities.isEventDispatchThread()) {
       SwingUtilities.invokeLater(this::stateChanged);
       return;
+    }
+    // Retrieve the states of all games.
+    for (GPHState gameState : pullHistoryViewModel.getStates()) {
+
+      String gameName = gameState.getGameName();
+
+      JTabbedPane tabsForGame = bannerTabs.get(gameName);
+      JLabel status = statusLabels.get(gameName);
+      JLabel picture = imageLabels.get(gameName);
+
+      if (tabsForGame == null || status == null) {
+        continue;
+      }
+
+      // Display text in red for errors, green for success, empty if nothing's happened.
+      if (!gameState.getErrorMessage().isEmpty()) {
+        status.setForeground(ERROR);
+        status.setText("Error: " + gameState.getErrorMessage());
+        picture.setIcon(errorIcon);
+      } else if (!gameState.getPullHistories().isEmpty()) {
+        status.setForeground(SUCCESS);
+        status.setText("Pull data successfully loaded!");
+        picture.setIcon(successIcon);
+      } else {
+        status.setText(""); // set to nothing
+      }
+
+      // create one tab per banner type
+      for (PHState bannerType : gameState.getPullHistories()) {
+        String key = key(gameName, bannerType.getType());
+
+        if (!tableModels.containsKey(key)) {
+          tabsForGame.addTab(bannerType.getType(), createBannerPanel(key));
+        }
+        fillBanner(key, bannerType);
+      }
     }
   }
 
@@ -459,16 +492,7 @@ public class PullHistoryView extends JPanel
     page.add(card, BorderLayout.CENTER);
 
     importButton.addActionListener(this);
-
-    // create a scroll pane for the whole card
-    JScrollPane scrollPane = new JScrollPane(page);
-    scrollPane.setBorder(BorderFactory.createEmptyBorder()); // no extra outline
-    scrollPane.getViewport().setBackground(BACKGROUND);
-    scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-    scrollPane.getVerticalScrollBar().setUnitIncrement(16); // default wheel scrolling is very slow
-
-    importButton.addActionListener(this);
-    tabbedPane.addTab(game, scrollPane);
+    tabbedPane.addTab(game, page);
   }
 
   /**
